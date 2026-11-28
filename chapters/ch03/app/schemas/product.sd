@@ -72,25 +72,6 @@ schema product {
 
   }
 
-  # A character-gram index over the title, holding every three-character run
-  # of it. Not spelling correction - every gram of the query has to be
-  # present, so a truncation still matches and a transposition does not.
-  #
-  # It is outside the `default` fieldset on purpose, and that is what it is
-  # here to demonstrate: a field the fieldset does not name is reached only by
-  # naming it in YQL, which no command in this chapter does. Nothing this
-  # chapter measures touches it, which is the other half of the same point.
-  field title_grams type string {
-    indexing: input title | index
-    index {
-      enable-bm25
-    }
-    match {
-      gram
-      gram-size: 3
-    }
-  }
-
   # What a query searches when it does not name a field.
   fieldset default {
     fields: title, bullets, description, brand, color

@@ -108,8 +108,8 @@ The first build streams the dataset once and caches the US rows it needs under
 `shared/cache/`. This has since been done in full and recorded, so the
 extrapolation that stood here — two shards at 276 MB and 103 seconds, hence
 "roughly 2.5 GB and fifteen minutes" for fifteen shards — can come out:
-every chapter's `review/bootstrap-cold.txt` records a whole cold run from an
-empty cache (ch02 14m 18.6s, ch03 17m 57s, ch04 22m 19s, the dataset stream
+a chapter's `review/bootstrap-cold.txt`, where it keeps one, or its clean-room transcript, records a whole cold
+run from an empty cache (ch02 14m 18.6s, ch03 17m 57s from `review/cleanroom-bootstrap-fresh.log`, ch04 22m 19s, the dataset stream
 13–15 minutes of each), which is roughly where the extrapolation landed and is
 also why it looked right. (The old project's whole-book timing reports
 were removed with the old project.)
@@ -177,8 +177,8 @@ one acquired it.
 maximum, mean, median, and how many queries are past forty — into that build's
 `build.json` under `judgements_per_query`, and that build's `BUILD.md` prints
 what is in `build.json`. **Take the bound from that field, not from a sentence
-here.** On `esci-us-hard-small-s42-kdd-v4`, the build the chapters use, it reads
-8 to 136, median 16, mean 20.7, with 31 of 1,000 queries past forty. Those five
+here.** On `esci-us-hard-book-s42-kdd-v4`, the build the chapters use, it reads
+8 to 136, median 16, mean 20.4, with 86 of 3,500 queries past forty. Those five
 figures are that field's and move with the build; `build.json` is not committed,
 so the build is where they are read, not this page. Forty survives only as a
 reference point, because it is what a reader will have heard.
@@ -271,7 +271,7 @@ should say so rather than let the reader assume equivalence.
 ESCI has no price, rating, category or stock. The workshops filled that gap with
 random numbers. Instead, derive from the data (`corpus.py build` writes them to
 `doc_signals.jsonl`; **no chapter feeds them into the schema** — the book's
-filters are `has_description` and the derived `tenant_id`, D23 / D101):
+filters are `has_description` and the derived `tenant_id`, decided 2026-09-15 and 2026-09-27):
 
 | Field | Definition | Purpose |
 |---|---|---|

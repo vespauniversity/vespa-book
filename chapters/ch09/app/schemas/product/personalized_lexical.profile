@@ -1,6 +1,6 @@
 rank-profile personalized_lexical inherits bm25_tuned {
     # The same brand-context term as `personalized`, added to chapter 3's
-    # lexical profile instead of chapter 6's funnel. It exists for one
+    # lexical profile instead of chapter 7's funnel. It exists for one
     # comparison: how much a user's brand context adds when the relevance
     # score underneath it is keyword matching alone, against how much it
     # adds on a funnel whose first stage already reads a vector and whose

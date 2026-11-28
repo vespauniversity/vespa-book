@@ -52,7 +52,7 @@ import builds                       # noqa: E402
 import deployed                     # noqa: E402
 import hostinfo                     # noqa: E402
 import metrics                      # noqa: E402
-from evaluate import QUERY_PREFIX, WARM_NOTE   # noqa: E402
+from evaluate import QUERY_PREFIX, WARM_NOTE, depth_annotations   # noqa: E402
 from query import Vespa             # noqa: E402
 
 FIELD = "title_embedding"
@@ -60,7 +60,10 @@ FIELD = "title_embedding"
 
 def search(app: Vespa, text: str, hits: int, *, approximate: bool,
            explore: int = 0, ranking: str = "semantic"):
-    annotations = [f"targetHits:{hits}"]
+    # `totalTargetHits`: the neighbours asked for in total across the content
+    # nodes; below 100 `minTargetHits` goes with it at the same number, or each
+    # node would look for at least 100 (this sweep runs at --hits 100).
+    annotations = [depth_annotations(hits)]
     if not approximate:
         annotations.append("approximate:false")
     if explore:

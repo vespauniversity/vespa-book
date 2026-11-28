@@ -150,9 +150,9 @@ Confirm after restore + re-feed:
 → `embedder=BAAI/bge-small-en-v1.5@5c38ec7c`
 
 ```
-curl -fs -G 'http://localhost:8080/search/' --data-urlencode 'yql=select id from product where {targetHits:1}nearestNeighbor(title_embedding, q)' --data-urlencode 'ranking.profile=semantic' --data-urlencode 'input.query(q)=embed(embedder, "probe")' --data-urlencode 'hits=0'
+curl -fs -G 'http://localhost:8080/search/' --data-urlencode 'yql=select id from product where {totalTargetHits:100}nearestNeighbor(title_embedding, q)' --data-urlencode 'ranking.profile=semantic' --data-urlencode 'input.query(q)=embed(embedder, "probe")' --data-urlencode 'hits=0'
 ```
-→ `totalCount: 1` (> 0: a semantic query finds documents, so `title_embedding` is populated again)
+→ `totalCount: 100` (> 0: a semantic query finds documents, so `title_embedding` is populated again)
 
 ```
 .venv/bin/python shared/tools/memory.py --settle 600 --rounds 3 --tolerance 0.01 --dimensions 384 --label "one vector per title (bge-small)" --out chapters/ch04/expected/memory.json > chapters/ch04/expected/memory.block.md

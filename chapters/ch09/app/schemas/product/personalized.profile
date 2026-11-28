@@ -1,5 +1,5 @@
 rank-profile personalized inherits phased {
-    # `phased` is ch06's funnel: a fused first stage, a ColBERT second
+    # `phased` is ch07's funnel: a fused first stage, a ColBERT second
     # phase, a cross-encoder global phase. This profile adds three terms to
     # it, each reading one part of a user's intent context - the brands and
     # the colours of the products that satisfied their earlier queries, and
@@ -10,7 +10,7 @@ rank-profile personalized inherits phased {
     # funnel. The global phase (the cross-encoder) is switched off for this
     # profile's own measurements by the request itself, with
     # `ranking.globalPhase.rerankCount=0` - the same per-request knob
-    # chapter 6 already uses to turn a phase off without touching the
+    # chapter 7 already uses to turn a phase off without touching the
     # profile - so nothing below this comment needs to change; `second-phase`
     # and `global-phase` are inherited exactly as `phased` wrote them.
     inputs {

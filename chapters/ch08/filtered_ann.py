@@ -79,7 +79,7 @@ import builds                       # noqa: E402
 import deployed                     # noqa: E402
 import hostinfo                     # noqa: E402
 import metrics                      # noqa: E402
-from evaluate import QUERY_PREFIX, WARM_NOTE, build_request   # noqa: E402
+from evaluate import QUERY_PREFIX, WARM_NOTE, build_request, depth_annotations   # noqa: E402
 from query import Vespa             # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -122,8 +122,9 @@ AGREEMENT_DENOMINATOR_NOTE = (
 
 def semantic_yql(rung: str, hits: int, *, approximate: bool, explore: int) -> str:
     # `totalTargetHits`: the neighbours asked for in total across the content
-    # nodes (floor 100; the rows run at --hits 100).
-    annotations = [f"totalTargetHits:{hits}"]
+    # nodes, with `minTargetHits` below 100 (`evaluate.depth_annotations`; the
+    # rows run at --hits 100).
+    annotations = [depth_annotations(hits)]
     if not approximate:
         annotations.append("approximate:false")
     if explore:

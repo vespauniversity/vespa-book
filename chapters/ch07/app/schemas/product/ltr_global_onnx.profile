@@ -36,7 +36,7 @@ rank-profile ltr_global_onnx inherits ltr_second_onnx {
     # for every hit the response returns, not only for the documents the
     # global phase reranks: asking for 400 hits ran the cross-encoder once
     # per returned hit - hundreds of times a query, at about 81–85 ms each
-    # (chapter 6) - and the evaluation timed out before the first pass
+    # (measured in this chapter's funnel) - and the evaluation timed out before the first pass
     # finished, although the global phase itself scores 10. Leaving it out
     # is not an option either: the global phase is evaluated in the
     # container, which then has to evaluate this GBDT itself and asks the
@@ -50,8 +50,9 @@ rank-profile ltr_global_onnx inherits ltr_second_onnx {
     # phase over 10 cannot change which documents are in the hundred, so it
     # would be this profile's own second phase's figure. That is not exactly
     # `ltr_second`'s row: a ten-hit request also asks the vector arm for ten
-    # nearest neighbours (`evaluate.py` sets `targetHits` from `--hits`),
-    # not the four hundred `ltr_second`'s rows asked for.
+    # nearest neighbours (`evaluate.py` sets `totalTargetHits` from `--hits`),
+    # which the engine answers with a hundred (the annotation's floor), not
+    # the four hundred `ltr_second`'s rows asked for.
     match-features {
         lexical
         vector

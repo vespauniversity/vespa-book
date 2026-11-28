@@ -4,10 +4,10 @@
 | rows missing (engine) | 0 |
 | rows missing (csv) | 0 |
 | offline source | onnx |
-| max abs diff vs logged features | 9.53674e-07 |
-| mean abs diff vs logged features | 1.00483e-07 |
+| max abs diff vs logged features | 7.15256e-07 |
+| mean abs diff vs logged features | 1.49042e-07 |
 | count beyond tolerance (0.001) | 0 |
-| max abs diff vs engine features | 9.53674e-07 |
+| max abs diff vs engine features | 7.15256e-07 |
 | count beyond tolerance, engine features (0.001) | 0 |
 | shape check | PASS |
 

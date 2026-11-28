@@ -1,12 +1,27 @@
 rank-profile features inherits hybrid_rrf {
     # Not a reranker: a logging profile. Its job is to compute and record
     # the fifty-two rank features its `match-features` block names, for every
-    # judged (query, product) pair, for chapter 7 to learn a ranking function
-    # from. `bm25(title)`'s k1 and b are not set again here - they come from
+    # judged (query, product) pair, for this chapter's retrain to learn a
+    # ranking function from. It is chapter 6's fifty text features grown by
+    # `max_sim` and `cross_logit` - fifty-two. `bm25(title)`'s k1 and b are not set again here - they come from
     # `bm25_tuned`, which `hybrid_rrf` already inherits from, and this
     # profile inherits `hybrid_rrf` in turn. Ordering here is not what is
     # logged, so the inherited first phase and global phase are left as they
     # are.
+
+    # The engine's average field length is a moving average once an index holds
+    # more than 100,000 documents, so on this catalogue (101,341) it depends on
+    # the order in which documents were written. The learned model reads these
+    # BM25 scores from a log; pinning the four averages makes the log the same
+    # on every feed. The values are chapter 6's, so both chapters log the same
+    # scores.
+    rank-properties {
+        bm25(title).averageFieldLength: 17.44063547195666
+        bm25(bullets).averageFieldLength: 101.3920608535558
+        bm25(description).averageFieldLength: 77.84374896455833
+        bm25(brand).averageFieldLength: 1.454900981125598
+    }
+
     inputs {
         query(q) tensor<float>(x[384])
         query(qt) tensor<float>(querytoken{}, v[128])
@@ -30,7 +45,7 @@ rank-profile features inherits hybrid_rrf {
         }
     }
 
-    # The cross-encoder's own logit, for chapter 7 to learn from as a
+    # The cross-encoder's own logit, for this chapter's retrain to learn from as a
     # feature rather than to rerank with here - this is a logging profile, so
     # the inherited first phase and global phase still decide ordering, and
     # this is computed only because `match-features` asks for it below.
@@ -133,7 +148,7 @@ rank-profile features inherits hybrid_rrf {
         matches(brand)
         queryTermCount
 
-        # The retrieval side: chapter 6's first-stage features, so a
+        # The retrieval side: the first stage's features, so a
         # learned ranker sees the lexical and vector signals the funnel
         # itself is built from, plus the late-interaction score above.
         lexical
@@ -141,7 +156,7 @@ rank-profile features inherits hybrid_rrf {
         max_sim
 
         # The cross-encoder's own logit, logged last so a learned ranker
-        # can weigh it: the most expensive of chapter 6's signals, and the
+        # can weigh it: the most expensive of this chapter's signals, and the
         # only score the funnel ranks by that reads the bullets - text the
         # cheap first phase never scores.
         cross_logit

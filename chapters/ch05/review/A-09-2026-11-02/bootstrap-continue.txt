@@ -1,0 +1,42 @@
+start 2026-11-02 00:18:45 CST
+
+== 1/5 venv
+   skip  .venv exists (Python 3.11.13)
+   skip  group base already at pinned versions
+   skip  group embed already at pinned versions
+
+== 2/5 corpus (preset book)
+   skip  builds/esci-us-hard-book-s42-kdd-v4 verifies
+
+== 3/5 container (vespa-book-fable, vespaengine/vespa:8.751.13)
+   skip  vespa-book-fable is running
+   wait  config server up
+
+== 4/5 application (chapters/ch05/app)
+   do    vespa deploy --wait 300 chapters/ch05/app
+   Success: Deployed 'chapters/ch05/app' with session ID 13
+   WARNING In document-summary 'context' in schema 'product': Fields [snippet] references non-attribute fields: Using this summary will cause disk accesses. Set 'from-disk' on this document-summary to silence this warning.
+   WARNING Change(s) between active and new application that require restart:
+   In cluster 'content' of type 'search':
+       Restart services of type 'searchnode' because:
+           1) Document type 'product': Field 'has_description' changed: remove attribute 'fast-search'
+   
+   Waiting up to 5m0s for deployment to converge...
+   do    vespa-sentinel-cmd restart searchnode  (the deploy said the change requires it)
+   vespa-sentinel-cmd 'restart' OK.
+   search node back (process 375 -> 2281) with 101341 documents
+
+== 5/5 documents (want 101341, carrying title_embedding)
+   probe us/product/docid/0000306045 answers 200
+   skip  101341 documents in the index, title_embedding present
+
+== at the start of ch05
+   build      builds/esci-us-hard-book-s42-kdd-v4
+   image      vespaengine/vespa:8.751.13
+   documents  101341
+   embedders  embedder=BAAI/bge-small-en-v1.5@5c38ec7c 
+real 29.68
+user 1.07
+sys 0.83
+exit 0
+end 2026-11-02 00:19:15 CST

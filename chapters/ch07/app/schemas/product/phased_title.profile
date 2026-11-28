@@ -1,5 +1,5 @@
 rank-profile phased_title inherits phased {
-    # Chapter 6's control for "what the model is given to read decides
+    # The control for "what the model is given to read decides
     # what it can add": the same cross-encoder, the same funnel, the
     # same weights - only the three token functions are overridden, back to
     # `title_tokens` (96 tokens, title alone) instead of `phased`'s

@@ -141,7 +141,7 @@ rank-profile features inherits hybrid_rrf {
         max_sim
 
         # The cross-encoder's own logit, logged last so a learned ranker
-        # can weigh it: the most expensive of chapter 6's signals, and the
+        # can weigh it: the most expensive of chapter 7's signals, and the
         # only score the funnel ranks by that reads the bullets - text the
         # cheap first phase never scores.
         cross_logit

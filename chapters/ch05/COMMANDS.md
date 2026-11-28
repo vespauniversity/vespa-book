@@ -35,17 +35,17 @@ wrote `chapters/ch05/expected/validation-alpha-sweep.json`, `chapters/ch05/expec
 ```
 .venv/bin/python shared/tools/query.py --query "running shoes" --retriever hybrid --ranking hybrid_rrf --hits 5 --block features > chapters/ch05/expected/features-running-shoes-hybrid_rrf.block.md
 ```
-wrote `chapters/ch05/expected/features-running-shoes-hybrid_rrf.block.md` (top hit "Nike Women's Running Shoes, Black/White, 5 us", lexical 12.249, vector 0.805; title and lexical/vector columns non-empty across all 5 rows)
+wrote `chapters/ch05/expected/features-running-shoes-hybrid_rrf.block.md` (top hit "Nike Women's Running Shoes, Black/White, 5 us", lexical 12.249 as `features-running-shoes-hybrid_rrf.block.md` reads it, vector 0.805; title and lexical/vector columns non-empty across all 5 rows)
 
 ```
 .venv/bin/python shared/tools/query.py --query "running shoes" --retriever hybrid --ranking hybrid_linear --param 'input.query(alpha)=0.3' --hits 5 --block features > chapters/ch05/expected/features-running-shoes-hybrid_linear.block.md
 ```
-wrote `chapters/ch05/expected/features-running-shoes-hybrid_linear.block.md` (top hit "Haforever Men's Running Shoes...", lexical 11.918, vector 0.819; alpha is `hybrid_linear`'s default alpha (0.3), which the sweep gave no reason to move — this is the worked-query example, not the test-split evaluation)
+wrote `chapters/ch05/expected/features-running-shoes-hybrid_linear.block.md` (top hit "Haforever Men's Running Shoes...", lexical 11.918 as `features-running-shoes-hybrid_linear.block.md` reads it, vector 0.819; alpha is `hybrid_linear`'s default alpha (0.3), which the sweep gave no reason to move — this is the worked-query example, not the test-split evaluation)
 
 ```
 .venv/bin/python shared/tools/query.py --query "running shoes" --retriever hybrid --ranking hybrid_starved --hits 5 --block features > chapters/ch05/expected/features-running-shoes-hybrid_starved.block.md
 ```
-wrote `chapters/ch05/expected/features-running-shoes-hybrid_starved.block.md` (top hit "Nike Women's Running Shoes, Black/White, 5 us", lexical 12.249, vector 0.805; title and lexical/vector columns non-empty across all 5 rows)
+wrote `chapters/ch05/expected/features-running-shoes-hybrid_starved.block.md` (top hit "Nike Women's Running Shoes, Black/White, 5 us", lexical 12.249 as `features-running-shoes-hybrid_starved.block.md` reads it, vector 0.805; title and lexical/vector columns non-empty across all 5 rows)
 
 <!-- from here on: `latency_conditions`/`settled` are required only of reports that carry timings; alpha = 0.3 for hybrid_linear everywhere; the generator context is built under hybrid_rrf -->
 
@@ -154,3 +154,23 @@ wrote `chapters/ch05/expected/validation-context.json`, `chapters/ch05/expected/
 ```
 wrote `chapters/ch05/expected/context-running-shoes.block.md` (5 entries, every line carries a product id, e.g. `[B078JRKH6X] Nike Women's Running Shoes, Black/White, 5 us`)
 
+
+## 2026-11-02 (the re-rank window)
+
+A row measured 2026-11-02, after the chapter's other rows: `hybrid_rrf` with the global phase fusing the first phase's top thousand instead of its hundred, set per request; the profile is unchanged. Run on the book's container, which held chapter 8's catalogue (the same 101,341 products with `title_embedding`) under a check's scratch package (the same schema plus three test profiles); the bootstrap check deployed this chapter's package over it and fed nothing:
+```
+./bootstrap.sh ch05
+```
+wrote nothing (state check only, 00:18:45–00:19:15 CST, 29.7 s, exit 0; `4/5 application` deployed this chapter's package as session 13 and restarted the search node because `has_description` loses `fast-search`, back with 101,341 documents; `5/5 documents` skipped — 101,341, `title_embedding` present; at the start of ch05: build `builds/esci-us-hard-book-s42-kdd-v4`, image `vespaengine/vespa:8.751.13`, documents 101341, embedders `embedder=BAAI/bge-small-en-v1.5@5c38ec7c`; full output `chapters/ch05/review/A-09-2026-11-02/bootstrap-continue.txt`)
+
+```
+# run 2026-11-02 (the re-rank window), 00:22:06–00:22:57 CST, exit 0
+.venv/bin/python shared/tools/evaluate.py --split validation --hits 100 --passes 3 --retriever hybrid --ranking hybrid_rrf --param ranking.globalPhase.rerankCount=1000 --label validation-hybrid_rrf-window1000 --out chapters/ch05/expected/validation-hybrid_rrf-window1000.json > chapters/ch05/expected/validation-hybrid_rrf-window1000.block.md
+```
+wrote `chapters/ch05/expected/validation-hybrid_rrf-window1000.json`, `chapters/ch05/expected/validation-hybrid_rrf-window1000.block.md` (ndcg@10 0.469, recall@10 0.322, recall@100 0.705, mrr 0.767; p50 16.5 ms, p95 20.3 ms, per-pass p50 16.46 / 16.55 / 16.45 ms, Vespa-reported p50 4 ms; `query_params` `ranking.globalPhase.rerankCount=1000`; field check passed)
+
+```
+# run 2026-11-02 (the re-rank window), 00:23:58 CST, exit 0
+.venv/bin/python shared/tools/compare.py chapters/ch05/expected/validation-hybrid_rrf.json chapters/ch05/expected/validation-hybrid_rrf-window1000.json --baseline validation-hybrid_rrf --block comparison --out chapters/ch05/expected/compare-validation-window1000-vs-rrf.json > chapters/ch05/expected/compare-validation-window1000-vs-rrf.block.md
+```
+wrote `chapters/ch05/expected/compare-validation-window1000-vs-rrf.json`, `chapters/ch05/expected/compare-validation-window1000-vs-rrf.block.md` (window 1,000 vs `hybrid_rrf` baseline: ndcg@10 +0.002 inside the noise, recall@100 +0.036 [+0.028, +0.044] real)

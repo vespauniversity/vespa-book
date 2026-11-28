@@ -1,0 +1,57 @@
+
+== 1/5 venv
+   do    removing .venv (--fresh)
+   do    creating .venv with ~/.pyenv/versions/3.11.13/bin/python3.11
+   do    pip install -r shared/requirements/lock/base.txt
+
+[notice] A new release of pip is available: 24.0 -> 26.2.1
+[notice] To update, run: <WORKDIR>/.venv/bin/python -m pip install --upgrade pip
+   do    pip install -r shared/requirements/lock/embed.txt
+
+[notice] A new release of pip is available: 24.0 -> 26.2.1
+[notice] To update, run: <WORKDIR>/.venv/bin/python -m pip install --upgrade pip
+
+== 2/5 corpus (preset book)
+   skip  builds/esci-us-hard-book-s42-kdd-v4 verifies
+
+== 3/5 container (vespa-book-fable, vespaengine/vespa:8.751.13)
+   do    removing vespa-book-fable (--fresh)
+   do    docker run vespaengine/vespa:8.751.13
+   wait  config server... up
+
+== 4/5 application (chapters/ch05/app)
+   do    vespa deploy --wait 300 chapters/ch05/app
+   Success: Deployed 'chapters/ch05/app' with session ID 2
+   WARNING In document-summary 'context' in schema 'product': Fields [snippet] references non-attribute fields: Using this summary will cause disk accesses. Set 'from-disk' on this document-summary to silence this warning.
+   Waiting up to 5m0s for deployment to converge...
+
+== 5/5 documents (want 101341, carrying title_embedding)
+   do    .venv/bin/python shared/tools/feed.py --out chapters/ch05/expected/feed.json  (0 of 101341 documents)
+feeding <WORKDIR>/builds/esci-us-hard-book-s42-kdd-v4/products.jsonl
+  20,096 acknowledged | 250 docs/s
+  40,064 acknowledged | 236 docs/s
+  60,032 acknowledged | 227 docs/s
+  80,000 acknowledged | 218 docs/s
+  100,096 acknowledged | 210 docs/s
+101,341 ok, 0 failed, 0 retried in 483.3s (210 docs/s)
+wrote chapters/ch05/expected/feed.json
+| label | feed | rate |
+|---|---|---|
+| products.jsonl | 8m 03s | 210 docs/s |
+
+
+== at the start of ch05
+   build      builds/esci-us-hard-book-s42-kdd-v4
+   image      vespaengine/vespa:8.751.13
+   documents  101341
+   embedders  embedder=BAAI/bge-small-en-v1.5@5c38ec7c 
+
+real	9m2.169s
+user	1m53.123s
+sys	0m24.092s
+....                                                                     [100%]
+4 passed, 263 deselected in 3.08s
+
+== verification query (hybrid_rrf) ==
+HTTP status: 200
+totalCount: 1300

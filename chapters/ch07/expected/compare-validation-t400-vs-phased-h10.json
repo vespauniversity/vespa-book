@@ -4,7 +4,7 @@
   "build": "esci-us-hard-book-s42-kdd-v4",
   "deployed_embedders": "embedder=BAAI/bge-small-en-v1.5@5c38ec7c, colbert=colbert-ir/colbertv2.0@c1e84128",
   "host": {
-    "captured_at": "2026-10-04T20:51:02Z",
+    "captured_at": "2026-11-22T08:34:36Z",
     "os": "Darwin 24.6.0",
     "arch": "arm64",
     "cpu": "Apple M4 Pro",
@@ -33,11 +33,11 @@
         "@10": 0.5009
       },
       "latency_ms": {
-        "mean": 929.85,
-        "p50": 927.8,
-        "p95": 940.17,
-        "p99": 956.27,
-        "max": 976.36
+        "mean": 938.23,
+        "p50": 934.73,
+        "p95": 967.28,
+        "p99": 973.54,
+        "max": 1006.73
       },
       "latency_conditions": {
         "warm": true,
@@ -45,9 +45,9 @@
         "note": "Warm readings. The whole query set was run once and discarded before any pass was measured, so they describe a container whose index has already been touched. A cold container answers its first queries more slowly; this book does not measure by how much, or for how long.",
         "passes": 3,
         "per_pass_p50_ms": [
-          928.5,
-          927.31,
-          927.8
+          936.27,
+          934.73,
+          932.79
         ]
       }
     },
@@ -55,18 +55,18 @@
       "queries": 735,
       "skipped_no_relevant": 0,
       "recall": {
-        "@10": 0.3382
+        "@10": 0.3381
       },
-      "mrr": 0.8112,
+      "mrr": 0.8108,
       "ndcg": {
-        "@10": 0.5094
+        "@10": 0.5087
       },
       "latency_ms": {
-        "mean": 924.08,
-        "p50": 922.06,
-        "p95": 939.97,
-        "p99": 958.23,
-        "max": 1340.68
+        "mean": 930.27,
+        "p50": 926.06,
+        "p95": 957.82,
+        "p99": 985.72,
+        "max": 1047.96
       },
       "latency_conditions": {
         "warm": true,
@@ -74,19 +74,19 @@
         "note": "Warm readings. The whole query set was run once and discarded before any pass was measured, so they describe a container whose index has already been touched. A cold container answers its first queries more slowly; this book does not measure by how much, or for how long.",
         "passes": 3,
         "per_pass_p50_ms": [
-          921.73,
-          922.06,
-          923.13
+          929.53,
+          925.52,
+          926.06
         ]
       }
     }
   },
   "ndcg10_vs_baseline": {
     "ltr_global_t400": {
-      "delta": 0.008415908843537418,
-      "lo": 0.0002373551020408189,
-      "hi": 0.016777121088435376,
-      "significant": true,
+      "delta": 0.0078062843537415,
+      "lo": -0.00028514013605441933,
+      "hi": 0.016279024489795922,
+      "significant": false,
       "n": 735
     }
   },

@@ -128,7 +128,7 @@ schema product {
   # given to read decides what it can add: the title-only input
   # (`title_tokens`, above) hands the model the title alone; this field hands
   # the same model the bullets too - the title followed by the bullets joined
-  # with spaces. `title_tokens` is what chapter 6's title-only control
+  # with spaces. `title_tokens` is what this chapter's title-only control
   # (`phased_title`) and its negative example (`phased_replace`) read.
   field text_tokens type tensor<float>(d0[256]) {
     indexing: (input title || "") . " . " . (input bullets | join " ") | embed tokenizer | attribute
@@ -172,7 +172,7 @@ schema product {
   # the name `ltr_second` - a real deploy error (`vespa deploy`: "The models
   # in .../ltr_second.onnx and .../ltr_second.json both resolve to the model
   # name 'ltr_second'"), not a hypothetical one. Both `.onnx` files move one
-  # directory deeper to clear the collision; their file names and the seven
+  # directory deeper to clear the collision; their file names and the eight
   # `.json` files' names and locations are unchanged.
   onnx-model ltr_second_onnx {
     file: models/onnx/ltr_second.onnx

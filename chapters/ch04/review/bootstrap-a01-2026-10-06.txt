@@ -1,0 +1,44 @@
+
+== 1/5 venv
+   skip  .venv exists (Python 3.11.13)
+   skip  group base already at pinned versions
+   skip  group embed already at pinned versions
+
+== 2/5 corpus (preset book)
+   skip  builds/esci-us-hard-book-s42-kdd-v4 verifies
+
+== 3/5 container (vespa-book-fable, vespaengine/vespa:8.751.13)
+   skip  vespa-book-fable is running
+   wait  config server up
+
+== 4/5 application (chapters/ch04/app)
+   do    vespa deploy --wait 300 chapters/ch04/app
+   Success: Deployed 'chapters/ch04/app' with session ID 6
+   WARNING Change(s) between active and new application that may require re-index:
+   reindexing: Consider re-indexing document type 'product' in cluster 'content' because:
+       1) Document type 'product': Non-document field 'title_embedding' added; this may be populated by reindexing
+       2) Document type 'product': Non-document field 'title_grams' added; this may be populated by reindexing
+   
+   Waiting up to 5m0s for deployment to converge...
+
+== 5/5 documents (want 101341, carrying title_embedding)
+   probe us/product/docid/0000306045 answers 200
+   do    .venv/bin/python shared/tools/feed.py --out chapters/ch04/expected/feed.json  (2000 of 101341 documents)
+feeding <WORKDIR>/builds/esci-us-hard-book-s42-kdd-v4/products.jsonl
+  20,096 acknowledged | 256 docs/s
+  40,064 acknowledged | 238 docs/s
+  60,032 acknowledged | 227 docs/s
+  80,000 acknowledged | 218 docs/s
+  100,096 acknowledged | 210 docs/s
+101,341 ok, 0 failed, 0 retried in 484.2s (209 docs/s)
+wrote chapters/ch04/expected/feed.json
+| label | feed | rate |
+|---|---|---|
+| products.jsonl | 8m 04s | 209 docs/s |
+
+
+== at the start of ch04
+   build      builds/esci-us-hard-book-s42-kdd-v4
+   image      vespaengine/vespa:8.751.13
+   documents  101341
+   embedders  embedder=BAAI/bge-small-en-v1.5@5c38ec7c 

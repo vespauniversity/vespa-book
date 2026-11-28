@@ -1,13 +1,13 @@
 rank-profile features_second inherits features {
     # A logging profile for one leg of `benchmark_inference.py`'s external
     # benchmark, not for a served ranking - built to
-    # avoid a bias: ch06's `features` logging profile computes `cross_logit`
+    # avoid a bias: the `features` logging profile computes `cross_logit`
     # for every one of the N candidates it returns even though M1 (M1 = the
     # second-phase model, trained without `cross_logit`; M2 = the
     # global-phase model, trained with it) - `ltr_second`, the model under
     # test both ways - never reads
     # `cross_logit`, so a fetch leg on `features` pays the cross-encoder's own
-    # per-document cost (about 81–85 ms a document, chapter 6) once per returned
+    # per-document cost (about 81–85 ms a document, measured in this chapter's funnel) once per returned
     # candidate - growing linearly in N - which is not M1's cost at all.
     # `features_second` removes that cost by never
     # invoking the cross-encoder at all, so the "external inference" number

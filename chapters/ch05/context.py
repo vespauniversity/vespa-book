@@ -66,7 +66,7 @@ from query import Vespa             # noqa: E402
 # orders the union is `--ranking`'s job, not this constant's - see the
 # module docstring.
 YQL = ("select id, title, snippet from product where userQuery() or "
-       "({targetHits:100}nearestNeighbor(title_embedding, q))")
+       "({totalTargetHits:100}nearestNeighbor(title_embedding, q))")
 
 
 def retrieve(app: Vespa, text: str, hits: int, *, ranking: str, alpha: float | None = None):

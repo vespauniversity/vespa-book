@@ -1,8 +1,8 @@
 rank-profile ltr_second_offline inherits features {
     # The offline grid's own pick, kept as its own row rather than
     # overwritten: LightGBM's own validation ndcg@10, computed only over
-    # judged pairs (`train_ltr.py --grid`), picked 3 leaves x 200 rounds -
-    # the same 3-leaf width `ltr_second` settled on, twice the rounds. In
+    # judged pairs (`train_ltr.py --grid`), picked 3 leaves x 300 rounds -
+    # the same 3-leaf width `ltr_second` settled on, three times the rounds. In
     # retrieval mode (400 candidates, most unjudged - the task this
     # chapter's own numbers come from) that pick sits inside the noise
     # against the first stage alone, while `ltr_second`'s 3 x 100 clears it

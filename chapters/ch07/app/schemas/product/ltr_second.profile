@@ -8,7 +8,7 @@ rank-profile ltr_second inherits features {
     # `cross-encoder`).
     #
     # **Which shape this name serves is chosen in the engine, not offline:**
-    # the offline grid over this same log picked 3 leaves x 200 rounds by
+    # the offline grid over this same log picked 3 leaves x 300 rounds by
     # its own validation ndcg@10, but in retrieval mode - the task this
     # chapter's numbers are printed from - that pick sat inside the noise
     # against the first stage alone while the smaller, 3 x 100 shape cleared
@@ -21,8 +21,9 @@ rank-profile ltr_second inherits features {
     # `ltr_second_tiny.profile` and `ltr_second_mid.profile` for the rest of
     # the shape curve.
     #
-    # `inherits features`, not `hybrid_rrf`: `features` is ch06's logging
-    # profile - it already carries `lexical`, `vector`, `max_sim` and every
+    # `inherits features`, not `hybrid_rrf`: `features` is this chapter's logging
+    # profile (chapter 6's fifty text features plus `max_sim` and `cross_logit`) - it
+    # already carries `lexical`, `vector`, `max_sim` and every
     # `fieldMatch` / `nativeRank` / `textSimilarity` function this model was
     # trained on, by the exact names `train_ltr.py` logged them under and
     # `lightgbm(...)` maps to rank features by name. Both later phases are
@@ -49,7 +50,7 @@ rank-profile ltr_second inherits features {
 
     # Every candidate the first phase let through (depth 400, this chapter's
     # union retrieval) gets the learned score. `rerank-count` here is a
-    # per-request knob (`ranking.rerankCount`, chapter 6's `phased.profile`);
+    # per-request knob (`ranking.rerankCount`, this chapter's `phased.profile`);
     # 400 asks for every one of them, because the whole point of M1 (M1 =
     # the second-phase model, trained without `cross_logit`; M2 = the
     # global-phase model, trained with it) - the placement rule - is that

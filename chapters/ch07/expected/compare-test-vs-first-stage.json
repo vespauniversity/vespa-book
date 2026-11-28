@@ -4,7 +4,7 @@
   "build": "esci-us-hard-book-s42-kdd-v4",
   "deployed_embedders": "embedder=BAAI/bge-small-en-v1.5@5c38ec7c, colbert=colbert-ir/colbertv2.0@c1e84128",
   "host": {
-    "captured_at": "2026-09-23T15:40:45Z",
+    "captured_at": "2026-11-23T14:21:30Z",
     "os": "Darwin 24.6.0",
     "arch": "arm64",
     "cpu": "Apple M4 Pro",
@@ -14,7 +14,11 @@
     "docker": {
       "cpus": 4,
       "memory_gb": 10.4,
-      "server_version": "29.1.3"
+      "server_version": "29.1.3",
+      "runtime": "Rancher Desktop",
+      "runtime_name": "lima-rancher-desktop",
+      "runtime_os": "Alpine Linux v3.23",
+      "context": "rancher-desktop"
     }
   },
   "runs": {
@@ -35,44 +39,77 @@
         "p95": 125.23,
         "p99": 132.81,
         "max": 154.35
+      },
+      "latency_conditions": {
+        "warm": true,
+        "warmup": "one pass over the whole query set, discarded",
+        "note": "Warm readings. The whole query set was run once and discarded before any pass was measured, so they describe a container whose index has already been touched. A cold container answers its first queries more slowly; this book does not measure by how much, or for how long.",
+        "passes": 3,
+        "per_pass_p50_ms": [
+          115.3,
+          114.66,
+          114.45
+        ]
       }
     },
     "ltr_second": {
       "queries": 1050,
       "skipped_no_relevant": 0,
       "recall": {
-        "@10": 0.3469,
-        "@100": 0.7129
+        "@10": 0.3475,
+        "@100": 0.7132
       },
-      "mrr": 0.7952,
+      "mrr": 0.7963,
       "ndcg": {
-        "@10": 0.4937
+        "@10": 0.4947
       },
       "latency_ms": {
-        "mean": 92.71,
-        "p50": 92.19,
-        "p95": 103.35,
-        "p99": 110.57,
-        "max": 121.84
+        "mean": 111.49,
+        "p50": 110.38,
+        "p95": 129.42,
+        "p99": 143.49,
+        "max": 255.8
+      },
+      "latency_conditions": {
+        "warm": true,
+        "warmup": "one pass over the whole query set, discarded",
+        "note": "Warm readings. The whole query set was run once and discarded before any pass was measured, so they describe a container whose index has already been touched. A cold container answers its first queries more slowly; this book does not measure by how much, or for how long.",
+        "passes": 3,
+        "per_pass_p50_ms": [
+          110.38,
+          110.04,
+          111.85
+        ]
       }
     },
     "ltr_second_onnx": {
       "queries": 1050,
       "skipped_no_relevant": 0,
       "recall": {
-        "@10": 0.3469,
-        "@100": 0.7129
+        "@10": 0.3475,
+        "@100": 0.7132
       },
-      "mrr": 0.7952,
+      "mrr": 0.7963,
       "ndcg": {
-        "@10": 0.4937
+        "@10": 0.4947
       },
       "latency_ms": {
-        "mean": 94.92,
-        "p50": 94.3,
-        "p95": 105.23,
-        "p99": 112.4,
-        "max": 120.12
+        "mean": 112.47,
+        "p50": 111.13,
+        "p95": 130.58,
+        "p99": 151.56,
+        "max": 206.38
+      },
+      "latency_conditions": {
+        "warm": true,
+        "warmup": "one pass over the whole query set, discarded",
+        "note": "Warm readings. The whole query set was run once and discarded before any pass was measured, so they describe a container whose index has already been touched. A cold container answers its first queries more slowly; this book does not measure by how much, or for how long.",
+        "passes": 3,
+        "per_pass_p50_ms": [
+          113.34,
+          109.77,
+          111.13
+        ]
       }
     },
     "phased": {
@@ -92,57 +129,90 @@
         "p95": 964.7,
         "p99": 979.01,
         "max": 1042.56
+      },
+      "latency_conditions": {
+        "warm": true,
+        "warmup": "one pass over the whole query set, discarded",
+        "note": "Warm readings. The whole query set was run once and discarded before any pass was measured, so they describe a container whose index has already been touched. A cold container answers its first queries more slowly; this book does not measure by how much, or for how long.",
+        "passes": 3,
+        "per_pass_p50_ms": [
+          947.29,
+          948.37,
+          948.66
+        ]
       }
     },
     "ltr_global": {
       "queries": 1050,
       "skipped_no_relevant": 0,
       "recall": {
-        "@10": 0.3458
+        "@10": 0.346
       },
-      "mrr": 0.8088,
+      "mrr": 0.8065,
       "ndcg": {
-        "@10": 0.5037
+        "@10": 0.5019
       },
       "latency_ms": {
-        "mean": 914.17,
-        "p50": 913.71,
-        "p95": 925.3,
-        "p99": 937.39,
-        "max": 978.7
+        "mean": 929.94,
+        "p50": 926.49,
+        "p95": 953.43,
+        "p99": 974.06,
+        "max": 1033.44
+      },
+      "latency_conditions": {
+        "warm": true,
+        "warmup": "one pass over the whole query set, discarded",
+        "note": "Warm readings. The whole query set was run once and discarded before any pass was measured, so they describe a container whose index has already been touched. A cold container answers its first queries more slowly; this book does not measure by how much, or for how long.",
+        "passes": 3,
+        "per_pass_p50_ms": [
+          926.49,
+          928.24,
+          917.52
+        ]
       }
     },
     "ltr_global_onnx": {
       "queries": 1050,
       "skipped_no_relevant": 0,
       "recall": {
-        "@10": 0.3458
+        "@10": 0.346
       },
-      "mrr": 0.8088,
+      "mrr": 0.8065,
       "ndcg": {
-        "@10": 0.5037
+        "@10": 0.5019
       },
       "latency_ms": {
-        "mean": 921.14,
-        "p50": 919.74,
-        "p95": 933.36,
-        "p99": 952.8,
-        "max": 1127.05
+        "mean": 925.53,
+        "p50": 922.62,
+        "p95": 948.77,
+        "p99": 964.54,
+        "max": 998.31
+      },
+      "latency_conditions": {
+        "warm": true,
+        "warmup": "one pass over the whole query set, discarded",
+        "note": "Warm readings. The whole query set was run once and discarded before any pass was measured, so they describe a container whose index has already been touched. A cold container answers its first queries more slowly; this book does not measure by how much, or for how long.",
+        "passes": 3,
+        "per_pass_p50_ms": [
+          922.62,
+          925.45,
+          918.84
+        ]
       }
     }
   },
   "ndcg10_vs_baseline": {
     "ltr_global_onnx": {
-      "delta": 0.014293861904761904,
-      "lo": 0.006202715238095238,
-      "hi": 0.022464203809523808,
+      "delta": 0.01256048,
+      "lo": 0.004352185714285715,
+      "hi": 0.02091011142857143,
       "significant": true,
       "n": 1050
     },
     "ltr_global": {
-      "delta": 0.014293861904761904,
-      "lo": 0.006202715238095238,
-      "hi": 0.022464203809523808,
+      "delta": 0.01256048,
+      "lo": 0.004352185714285715,
+      "hi": 0.02091011142857143,
       "significant": true,
       "n": 1050
     },
@@ -154,16 +224,16 @@
       "n": 1050
     },
     "ltr_second_onnx": {
-      "delta": 0.004351802857142858,
-      "lo": -0.0032860209523809516,
-      "hi": 0.01183794761904762,
+      "delta": 0.005312396190476192,
+      "lo": -0.002192711428571428,
+      "hi": 0.012771341904761906,
       "significant": false,
       "n": 1050
     },
     "ltr_second": {
-      "delta": 0.004351802857142858,
-      "lo": -0.0032860209523809516,
-      "hi": 0.01183794761904762,
+      "delta": 0.005312396190476192,
+      "lo": -0.002192711428571428,
+      "hi": 0.012771341904761906,
       "significant": false,
       "n": 1050
     }
@@ -179,16 +249,16 @@
       "n": 1050
     },
     "ltr_second_onnx": {
-      "delta": 0.0074718790476190474,
-      "lo": 0.0018791180952380953,
-      "hi": 0.013073888571428572,
+      "delta": 0.007760390476190477,
+      "lo": 0.0021061676190476204,
+      "hi": 0.01351694,
       "significant": true,
       "n": 1050
     },
     "ltr_second": {
-      "delta": 0.0074718790476190474,
-      "lo": 0.0018791180952380953,
-      "hi": 0.013073888571428572,
+      "delta": 0.007760390476190477,
+      "lo": 0.0021061676190476204,
+      "hi": 0.01351694,
       "significant": true,
       "n": 1050
     }

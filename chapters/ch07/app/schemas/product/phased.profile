@@ -1,5 +1,5 @@
 rank-profile phased inherits hybrid_rrf {
-    # Chapter 6's funnel: one cheap first phase over every
+    # This chapter's funnel: one cheap first phase over every
     # candidate, then two rerankers of increasing cost applied to shrinking
     # slices of the result. The first phase is not redeclared here - it is
     # `hybrid_rrf`'s own `lexical / (1 + lexical) + vector`, inherited as is,
@@ -9,7 +9,7 @@ rank-profile phased inherits hybrid_rrf {
     # Each later phase *carries the earlier stage's score forward*
     # instead of replacing it. `phased_replace`, kept beside this
     # profile, is the design that scores each phase with its own reranker
-    # alone; measured on top of chapter 6's fused first stage it never
+    # alone; measured on top of chapter 5's fused first stage it never
     # beats reranking nothing at all - a reranker whose expression
     # throws away the stage before it is competing with that stage, not
     # improving on it. This profile adds a scaled reranker score to what came
@@ -22,7 +22,7 @@ rank-profile phased inherits hybrid_rrf {
         # two are added (below). `w_cross` is the global phase's blend weight
         # between the cross-encoder and the score carried up from the second
         # phase. Both are query inputs, not constants: a request can override
-        # either, both rerank counts, or both, and chapter 6's validation
+        # either, both rerank counts, or both, and this chapter's validation
         # sweeps chose their values that way, one input at a time - these are
         # the validation-chosen values, not placeholders; a request can still
         # override either.

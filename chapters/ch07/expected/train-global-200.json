@@ -62,162 +62,162 @@
     "leaves": 3,
     "rounds": 200
   },
-  "validation_ndcg10": 0.757,
+  "validation_ndcg10": 0.7577,
   "offline_judged_only": true,
   "model_file": {
     "path": "chapters/ch07/app/models/ltr_global_200.json",
-    "sha256": "b99f6e2165832dfd7d9dfcc8a667e5fc94da55bf71fa4aa5d8fcce3062d87425",
-    "bytes": 206543
+    "sha256": "25cd02e832c56cb95fa4d3af3003b7ae62c02c0eaa31c709d7a4e393d64802a1",
+    "bytes": 206475
+  },
+  "features_csv": {
+    "train": {
+      "path": "builds/esci-us-hard-book-s42-kdd-v4/features/features-train.csv",
+      "sha256": "f30ee2b91c242a7e8c9807b57f28447f01f9b5ff8cd7d852b7a13cd2a03a7b7c",
+      "bytes": 19997291
+    },
+    "validation": {
+      "path": "builds/esci-us-hard-book-s42-kdd-v4/features/features-validation.csv",
+      "sha256": "11a8baa7580b6187c36c671891d845b1719431ca1738daeb049cc579003aab24",
+      "bytes": 8558168
+    }
   },
   "native_model_file": {
     "path": "chapters/ch07/models_native/ltr_global_200.lgb",
-    "sha256": "2a24dd9745833e6705476e7285f90a75f57bb4ff9ab1f5b2ed6bc8e7851453de",
-    "bytes": 101635
+    "sha256": "940e0b649f7a66933fa2c02ca97d2c5d3ec5cd812feb0f4a1e9a1b482b8bec81",
+    "bytes": 101586
   },
   "feature_importance_gain": [
     {
       "feature": "cross_logit",
-      "gain": 4848.0909423828125
+      "gain": 4860.328722715378
     },
     {
       "feature": "vector",
-      "gain": 2289.3155205249786
+      "gain": 2281.0892980098724
     },
     {
       "feature": "fieldMatch(title).completeness",
-      "gain": 685.0267236232758
+      "gain": 664.5348935127258
     },
     {
       "feature": "textSimilarity(title).score",
-      "gain": 186.30353307724
+      "gain": 201.98867273330688
     },
     {
       "feature": "brand_score",
-      "gain": 183.98011898994446
+      "gain": 200.39533042907715
     },
     {
       "feature": "fieldMatch(title)",
-      "gain": 120.06728959083557
-    },
-    {
-      "feature": "fieldMatch(title).head",
-      "gain": 71.48334980010986
-    },
-    {
-      "feature": "nativeProximity",
-      "gain": 71.43468976020813
-    },
-    {
-      "feature": "fieldMatch(description).completeness",
-      "gain": 68.2297592163086
-    },
-    {
-      "feature": "fieldMatch(title).significance",
-      "gain": 63.43307018280029
-    },
-    {
-      "feature": "elementCompleteness(bullets).fieldCompleteness",
-      "gain": 62.09165978431702
-    },
-    {
-      "feature": "textSimilarity(title).fieldCoverage",
-      "gain": 55.506450176239014
-    },
-    {
-      "feature": "fieldMatch(title).tail",
-      "gain": 52.95109009742737
-    },
-    {
-      "feature": "fieldMatch(title).gapLength",
-      "gain": 49.603949546813965
+      "gain": 129.87027955055237
     },
     {
       "feature": "lexical",
-      "gain": 42.08218955993652
+      "gain": 71.41131973266602
     },
     {
-      "feature": "elementCompleteness(bullets).completeness",
-      "gain": 40.682170152664185
+      "feature": "fieldMatch(title).head",
+      "gain": 69.61301970481873
     },
     {
-      "feature": "nativeRank",
-      "gain": 36.70498037338257
+      "feature": "fieldMatch(title).significance",
+      "gain": 68.60324954986572
     },
     {
-      "feature": "fieldMatch(title).weightedOccurrence",
-      "gain": 32.00965929031372
+      "feature": "elementCompleteness(bullets).fieldCompleteness",
+      "gain": 67.14382982254028
     },
     {
-      "feature": "bullets_score",
-      "gain": 31.733790397644043
+      "feature": "nativeProximity",
+      "gain": 61.38673996925354
     },
     {
-      "feature": "elementCompleteness(bullets).queryCompleteness",
-      "gain": 30.54992985725403
+      "feature": "textSimilarity(title).fieldCoverage",
+      "gain": 58.058839321136475
     },
     {
-      "feature": "fieldMatch(title).occurrence",
-      "gain": 27.36469006538391
+      "feature": "fieldMatch(title).gapLength",
+      "gain": 39.08556056022644
+    },
+    {
+      "feature": "fieldMatch(title).tail",
+      "gain": 37.7778902053833
     },
     {
       "feature": "description_score",
-      "gain": 25.27861976623535
-    },
-    {
-      "feature": "textSimilarity(title).proximity",
-      "gain": 21.967170238494873
-    },
-    {
-      "feature": "fieldMatch(title).importance",
-      "gain": 13.903400421142578
+      "gain": 37.45383071899414
     },
     {
       "feature": "nativeFieldMatch",
-      "gain": 13.855500221252441
+      "gain": 36.42183971405029
     },
     {
-      "feature": "max_sim",
-      "gain": 9.261290073394775
+      "feature": "fieldMatch(description).completeness",
+      "gain": 36.3277702331543
     },
     {
-      "feature": "fieldMatch(title).gaps",
-      "gain": 7.699250221252441
+      "feature": "bullets_score",
+      "gain": 32.70383977890015
     },
     {
-      "feature": "fieldMatch(description).earliness",
-      "gain": 6.8645100593566895
+      "feature": "fieldMatch(title).weightedOccurrence",
+      "gain": 31.621439456939697
     },
     {
-      "feature": "queryTermCount",
-      "gain": 6.277599811553955
+      "feature": "elementCompleteness(bullets).queryCompleteness",
+      "gain": 31.254430294036865
     },
     {
-      "feature": "fieldMatch(title).proximity",
-      "gain": 5.389389991760254
+      "feature": "elementCompleteness(bullets).completeness",
+      "gain": 30.819539308547974
     },
     {
-      "feature": "fieldMatch(title).orderness",
-      "gain": 5.361020088195801
+      "feature": "fieldMatch(title).occurrence",
+      "gain": 25.90910005569458
     },
     {
-      "feature": "title_score",
-      "gain": 5.23769998550415
+      "feature": "fieldMatch(title).importance",
+      "gain": 21.31505012512207
+    },
+    {
+      "feature": "textSimilarity(title).proximity",
+      "gain": 18.885050296783447
     },
     {
       "feature": "fieldMatch(title).earliness",
-      "gain": 4.9341301918029785
+      "gain": 18.1878399848938
     },
     {
-      "feature": "fieldMatch(title).matches",
-      "gain": 4.669589996337891
+      "feature": "fieldMatch(title).proximity",
+      "gain": 15.294719696044922
     },
     {
-      "feature": "fieldMatch(title).longestSequence",
-      "gain": 3.8627500534057617
+      "feature": "queryTermCount",
+      "gain": 11.544779777526855
+    },
+    {
+      "feature": "fieldMatch(title).gaps",
+      "gain": 7.982600212097168
+    },
+    {
+      "feature": "nativeRank",
+      "gain": 7.259459972381592
+    },
+    {
+      "feature": "max_sim",
+      "gain": 5.460010051727295
+    },
+    {
+      "feature": "title_score",
+      "gain": 4.928160190582275
     },
     {
       "feature": "fieldMatch(title).segments",
-      "gain": 2.6334900856018066
+      "gain": 4.6042799949646
+    },
+    {
+      "feature": "fieldMatch(description).earliness",
+      "gain": 4.584829807281494
     },
     {
       "feature": "nativeAttributeMatch",
@@ -240,7 +240,15 @@
       "gain": 0.0
     },
     {
+      "feature": "fieldMatch(title).longestSequence",
+      "gain": 0.0
+    },
+    {
       "feature": "fieldMatch(title).longestSequenceRatio",
+      "gain": 0.0
+    },
+    {
+      "feature": "fieldMatch(title).orderness",
       "gain": 0.0
     },
     {
@@ -253,6 +261,10 @@
     },
     {
       "feature": "fieldMatch(title).relatedness",
+      "gain": 0.0
+    },
+    {
+      "feature": "fieldMatch(title).matches",
       "gain": 0.0
     },
     {
@@ -286,7 +298,7 @@
   ],
   "deployed_embedders": "embedder=BAAI/bge-small-en-v1.5@5c38ec7c, colbert=colbert-ir/colbertv2.0@c1e84128",
   "host": {
-    "captured_at": "2026-09-23T06:32:59Z",
+    "captured_at": "2026-11-21T19:47:56Z",
     "os": "Darwin 24.6.0",
     "arch": "arm64",
     "cpu": "Apple M4 Pro",
@@ -296,7 +308,11 @@
     "docker": {
       "cpus": 4,
       "memory_gb": 10.4,
-      "server_version": "29.1.3"
+      "server_version": "29.1.3",
+      "runtime": "Rancher Desktop",
+      "runtime_name": "lima-rancher-desktop",
+      "runtime_os": "Alpine Linux v3.23",
+      "context": "rancher-desktop"
     }
   }
 }

@@ -5,9 +5,9 @@ Two different diffs, not one, because two different things can go wrong and
 they read differently in the book: the
 model can disagree with itself on identical inputs (a scoring bug - the file
 served does not compute what the training-side file computes), or the inputs
-themselves can differ (`vector` and `max_sim` can move by a few thousandths
-between containers, the BM25-based columns by a few hundredths with feeding
-history; this chapter's feature log is
+themselves can differ (`vector` and `max_sim` can move
+between containers; the BM25-based columns do not, because the `features`
+profile pins the four average field lengths BM25 reads; the feature log is
 written on the container it serves from and nothing has been refed since,
 so the index has not moved, but the check is still made rather than
 assumed).

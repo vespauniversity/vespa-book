@@ -14,7 +14,9 @@
 #
 # From a container that holds a later chapter, use --fresh: the script skips a
 # feed the count says it does not need and does not remove a later chapter's
-# document types.
+# document types. From a container on another image (a chapter whose
+# chapter.toml names its own), use --fresh too: the container is replaced and
+# the catalogue fed again.
 #
 #   1. venv       .venv with Python 3.11 and the pinned packages this chapter
 #                 needs (chapter.toml [requirements] groups, each from its lock
@@ -30,7 +32,9 @@
 #                 a build whose documents predate the current document-id
 #                 format (namespace = the locale, user part = the bare ASIN)
 #                 is rebuilt in place, same directory name
-#   3. container  one Vespa container, the pinned image, named vespa-book-fable
+#   3. container  one Vespa container, the pinned image - or the one the
+#                 chapter's chapter.toml names - named vespa-book (both may
+#                 be overridden from the environment, below)
 #   4. app        this chapter's application package deployed - after any
 #                 model file it declares by `file:` has been fetched into
 #                 app/models/ and verified by hash (chapter.toml [bootstrap]
@@ -64,8 +68,19 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$root"
 
-VESPA_IMAGE="vespaengine/vespa:8.751.13"
-CONTAINER="vespa-book-fable"
+# The image and the container may be overridden from the environment — another
+# image, or a second container beside the book's:
+# VESPA_IMAGE=… CONTAINER=… ./bootstrap.sh chNN.
+# Both use ports 8080 and 19071, so `docker stop vespa-book` first and
+# `docker start vespa-book` afterwards.
+# The defaults are the image the chapter's numbers were taken on and the book's
+# container; the chapters' commands run with the defaults. That image is the
+# pin below unless the chapter's chapter.toml names its own ([bootstrap]
+# image, read further down once the file is found): a chapter that needs a
+# newer release says so there. The environment wins over both.
+PINNED_IMAGE="vespaengine/vespa:8.751.13"
+VESPA_IMAGE="${VESPA_IMAGE:-}"
+CONTAINER="${CONTAINER:-vespa-book}"
 PYTHON_MINOR="3.11"
 
 chapter=""
@@ -101,9 +116,11 @@ count_docs() {
 # nearest-neighbour probe answers it: zero hits means no document has the field.
 # The probe assumes the chapter's rank profile `semantic` and embedder id
 # `embedder`, the names every chapter from chapter 4 on keeps; a synthetic
-# field is not something the document API is asked about.
+# field is not something the document API is asked about. The probe asks for
+# 100 neighbours in total (`totalTargetHits:100`; at 100 no `minTargetHits` is
+# needed, since each node looks for at least 100 by default) and reads only totalCount.
 has_field() {
-  local yql="select id from product where {targetHits:1}nearestNeighbor($1, q)"
+  local yql="select id from product where {totalTargetHits:100}nearestNeighbor($1, q)"
   curl -fs -G 'http://localhost:8080/search/' --data-urlencode "yql=$yql" \
     --data-urlencode 'ranking.profile=semantic' \
     --data-urlencode 'input.query(q)=embed(embedder, "probe")' \
@@ -188,9 +205,19 @@ with open(sys.argv[1]) as fh:
 PY
 }
 
+# ---- the interpreter, chosen before anything reads chapter.toml --------------
+# The pinned minor (docs/pins.md); `tomllib` below needs 3.11, and the python3
+# on PATH may be an older system one (macOS ships 3.9) while 3.11 sits in pyenv.
+py=""
+for c in python$PYTHON_MINOR python3; do
+  if command -v "$c" >/dev/null 2>&1 && "$c" -c "import sys; sys.exit(0 if sys.version_info[:2]==tuple(map(int,'$PYTHON_MINOR'.split('.'))) else 1)" 2>/dev/null; then py="$c"; break; fi
+done
+if [ -x "$HOME/.pyenv/versions/3.11.13/bin/python3.11" ] && [ -z "$py" ]; then py="$HOME/.pyenv/versions/3.11.13/bin/python3.11"; fi
+[ -n "$py" ] || { echo "Python $PYTHON_MINOR not found. docs/pins.md says 3.11.13." >&2; exit 1; }
+
 # ---- read chapter.toml ------------------------------------------------------
 read_toml() {
-  python3 - "$toml" "$1" <<'PY'
+  "$py" - "$toml" "$1" <<'PY'
 import sys, tomllib
 d = tomllib.load(open(sys.argv[1], "rb"))
 node = d
@@ -217,18 +244,15 @@ while IFS= read -r line; do [ -n "$line" ] && probe_args+=("$line"); done <<< "$
 models=$(read_toml bootstrap.models)
 update_cmd=$(read_toml bootstrap.update)
 update_field=$(read_toml bootstrap.update_field)
+# The image: the environment's, else the chapter's own, else the pin (above).
+chapter_image=$(read_toml bootstrap.image)
+VESPA_IMAGE="${VESPA_IMAGE:-${chapter_image:-$PINNED_IMAGE}}"
 [ -n "$preset" ] || { echo "$toml has no chapter.corpus_preset" >&2; exit 1; }
 [ -n "$want_docs" ] || { echo "$toml has no bootstrap.documents" >&2; exit 1; }
 
 # ---- 1. venv ----------------------------------------------------------------
 say "1/5 venv"
 if [ "$fresh" = 1 ] && [ -d .venv ]; then do_ "removing .venv (--fresh)"; rm -rf .venv; fi
-py=""
-for c in python$PYTHON_MINOR python3; do
-  if command -v "$c" >/dev/null 2>&1 && "$c" -c "import sys; sys.exit(0 if sys.version_info[:2]==tuple(map(int,'$PYTHON_MINOR'.split('.'))) else 1)" 2>/dev/null; then py="$c"; break; fi
-done
-if [ -x "$HOME/.pyenv/versions/3.11.13/bin/python3.11" ] && [ -z "$py" ]; then py="$HOME/.pyenv/versions/3.11.13/bin/python3.11"; fi
-[ -n "$py" ] || { echo "Python $PYTHON_MINOR not found. docs/pins.md says 3.11.13." >&2; exit 1; }
 if [ -d .venv ]; then skip ".venv exists ($(.venv/bin/python --version 2>&1))"; else do_ "creating .venv with $py"; "$py" -m venv .venv; fi
 for g in $groups; do
   lock="shared/requirements/lock/$g.txt"
@@ -273,6 +297,10 @@ fi
 # ---- 3. container -----------------------------------------------------------
 say "3/5 container ($CONTAINER, $VESPA_IMAGE)"
 if [ "$fresh" = 1 ] && docker inspect "$CONTAINER" >/dev/null 2>&1; then do_ "removing $CONTAINER (--fresh)"; docker rm -f "$CONTAINER" >/dev/null; fi
+# Earlier versions of this repository named the container vespa-book-fable.
+if ! docker inspect "$CONTAINER" >/dev/null 2>&1 && docker inspect vespa-book-fable >/dev/null 2>&1; then
+  echo "   note  found vespa-book-fable, this container's earlier name: to keep its data, stop here and run 'docker rename vespa-book-fable $CONTAINER'; otherwise remove it with 'docker rm -f vespa-book-fable'" >&2
+fi
 if docker inspect "$CONTAINER" >/dev/null 2>&1; then
   running_image=$(docker inspect -f '{{.Config.Image}}' "$CONTAINER")
   if [ "$running_image" != "$VESPA_IMAGE" ]; then

@@ -37,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared" / "tools")
 import builds       # noqa: E402
 import deployed     # noqa: E402
 import embed_offline  # noqa: E402
+from evaluate import depth_annotations  # noqa: E402
 import hostinfo     # noqa: E402
 import metrics      # noqa: E402
 from query import Vespa, add_where_clause  # noqa: E402
@@ -197,9 +198,10 @@ def recommend_request(vector: list[float], hits: int, where: str | None) -> dict
     # prints it; the recall rows only ever read `id` back out of a hit, so
     # carrying the extra summary field costs the multi-user rows nothing.
     # `totalTargetHits`: the neighbours asked for in total across the content
-    # nodes (floor 100; the rows ask for --hits 100 plus the profile's own
-    # products, which are dropped from the result).
-    yql = f"select id, brand, tenant_id, title from product where {{totalTargetHits:{hits}}}nearestNeighbor({VECTOR_FIELD}, q)"
+    # nodes; below 100 `minTargetHits` goes with it at the same number, or each
+    # node would look for at least 100 (the rows ask for --hits 100 plus the
+    # profile's own products, which are dropped from the result).
+    yql = f"select id, brand, tenant_id, title from product where {{{depth_annotations(hits)}}}nearestNeighbor({VECTOR_FIELD}, q)"
     if where:
         yql = add_where_clause(yql, where)
     return {"yql": yql, "input.query(q)": {"values": vector}}

@@ -3,10 +3,10 @@ one or more extra inputs - the brands in a user's intent context, its colours, o
 own profile vector - added to its first phase.
 
 Two rank profiles carry these terms. **personalized** (the default,
-`--ranking personalized`) sits on top of chapter 6's funnel: a fused first
+`--ranking personalized`) sits on top of chapter 7's funnel: a fused first
 stage, a ColBERT second phase, the cross-encoder switched off for this
 tool's own measurements (`ranking.globalPhase.rerankCount=0`, the same
-per-request knob chapter 6 already uses to turn a phase off without
+per-request knob chapter 7 already uses to turn a phase off without
 touching the profile). **personalized_lexical** (`--ranking
 personalized_lexical`) carries only the brand term, on top of chapter 3's
 keyword-matching profile alone - no vector retrieval, no reranker - so the
@@ -393,7 +393,7 @@ def main() -> int:
     ap.add_argument("--phase", choices=("tune", "report"), required=True)
     ap.add_argument("--ranking", choices=("personalized", "personalized_lexical"),
                     default="personalized",
-                    help="personalized (default): chapter 6's funnel plus "
+                    help="personalized (default): chapter 7's funnel plus "
                          "this chapter's terms - brand, colour, and the "
                          "user's own title vector. personalized_lexical: "
                          "chapter 3's keyword-matching profile plus only "

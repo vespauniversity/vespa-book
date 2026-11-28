@@ -31,11 +31,11 @@
       "@10": 0.498
     },
     "latency_ms": {
-      "mean": 986.43,
-      "p50": 983.19,
-      "p95": 1000.62,
-      "p99": 1034.13,
-      "max": 1679.67
+      "mean": 935.34,
+      "p50": 933.47,
+      "p95": 948.98,
+      "p99": 966.23,
+      "max": 1050.5
     }
   },
   "latency_conditions": {
@@ -44,15 +44,15 @@
     "note": "Warm readings. The whole query set was run once and discarded before any pass was measured, so they describe a container whose index has already been touched. A cold container answers its first queries more slowly; this book does not measure by how much, or for how long.",
     "passes": 1,
     "per_pass_p50_ms": [
-      983.19
+      933.47
     ]
   },
   "latency_ms_vespa_reported": {
-    "mean": 918.91,
-    "p50": 916.0,
-    "p95": 932.0,
-    "p99": 961.0,
-    "max": 1589.0
+    "mean": 865.53,
+    "p50": 864.0,
+    "p95": 878.0,
+    "p99": 893.0,
+    "max": 960.0
   },
   "per_query_ndcg10": {
     "100057": 0.094788,
@@ -165,7 +165,7 @@
     "11038": 0.757382,
     "110488": 0.500866,
     "110699": 0.80877,
-    "110848": 0.820523,
+    "110848": 0.81659,
     "111011": 0.432194,
     "111032": 0.851117,
     "111061": 0.664025,
@@ -1108,7 +1108,7 @@
   },
   "recall_at_100": "not computed: hits 10 < 100",
   "host": {
-    "captured_at": "2026-10-05T01:44:06Z",
+    "captured_at": "2026-11-04T19:00:08Z",
     "os": "Darwin 24.6.0",
     "arch": "arm64",
     "cpu": "Apple M4 Pro",

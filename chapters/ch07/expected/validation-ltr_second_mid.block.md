@@ -1,7 +1,7 @@
 | measurement | value |
 |---|---|
-| ndcg@10 | **0.475** |
-| recall@10 | 0.317 |
-| recall@100 | 0.680 |
-| mrr | 0.772 |
+| ndcg@10 | **0.469** |
+| recall@10 | 0.313 |
+| recall@100 | 0.678 |
+| mrr | 0.762 |
 

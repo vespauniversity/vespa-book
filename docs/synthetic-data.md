@@ -71,9 +71,9 @@ report on how *filter selectivity* affects HNSW recall and latency, and brand
 gives a selectivity range spanning four orders of magnitude — **on full ESCI;
 the table below is full-ESCI, not the book's 101,341-document build.** On the
 build no brand reaches 1% (`nike` 0.596%), the no-brand marketplace tenant
-(5.33%) is the largest tenant, and the ladder is D23's five rungs on existing
-fields (the Phase-1 tenant probe, a maintainers' record not shipped; the build's
-counts are in chapter 8's reports):
+(5.33%) is the largest tenant, and the ladder is the five rungs on existing
+fields decided 2026-09-15 (the Phase-1 tenant probe, a maintainers' record not
+shipped; the build's counts are in chapter 8's reports):
 
 | | share of the corpus (full ESCI) |
 |---|---|
@@ -101,14 +101,16 @@ registry has accounts only.)
 
 **Chapter 9.** A user is a coherent set of shopping intents.
 
-**Rule (D25, D109; the connected-component rule Phase 1 started from gave
-63–173 held-out queries, Q10, and was replaced).** Group queries by the brand of
+**Rule (decided 2026-09-15, the wider query pool taken up 2026-09-28; the
+connected-component rule Phase 1 started from gave 63–173 held-out queries, Q10,
+and was replaced).** Group queries by the brand of
 their `E` products: every query with an `E` product of brand *b* joins user *b*,
 capped at 30 queries per user (seeded). A user is therefore an interest cluster
 around one brand, not a person, and one query can seed several users at once.
 The pool of queries is the build's train queries plus the ESCI train-split
-queries outside the build whose `E` products are in the corpus (D25 B). A user's
-**context** (never called a preference: a judgement is not a choice, D111) is the
+queries outside the build whose `E` products are in the corpus (that wider
+pool). A user's **context** (never called a preference — decided 2026-09-28: a
+judgement is not a choice) is the
 brand distribution of the products they judged `E` (the second-order profile
 removes the defining brand) and, as built, the mean of their title vectors; the
 colour distribution is computed by the evaluation tool from the same products and
@@ -190,9 +192,9 @@ judgements are verified hard negatives, and 86.5% of queries carry both.
 - **Hard negatives**: products judged `I` for `q`.
 - **Reject** any question whose oracle set is smaller than a threshold, so every
   question is answerable.
-- **Revised at chapter 10 step 3 (D119):** the oracle is `S` **or `E`** with brand ≠
+- **Revised while chapter 10 (then chapter 11) was built, at its step 3 (2026-09-29):** the oracle is `S` **or `E`** with brand ≠
   brand(p) (an exact match by another brand is a better alternative, not a miss);
-  anchors without a brand are dropped first (D27); retrieval is restricted to the
+  anchors without a brand are dropped first (decided 2026-09-15); retrieval is restricted to the
   query's judged pool, so an unjudged product never appears in an answer. Test at
   threshold 3: 872 questions (669 with `S` alone).
 
@@ -242,7 +244,7 @@ it is real.
 Price, category and stock are absent, so chapter 8's eligibility rules have to
 be built from what exists: `has_description`, bullet count, whether a colour is
 set. (An earlier draft also named judgement-derived `popularity` / `exact_rate`
-fields; no chapter added them — D101 補充, 2026-09-27.) Those are real
+fields; no chapter added them — aligned with what was built, 2026-09-27.) Those are real
 product-quality signals and enough for a marketplace rule
 ("listings must have a description"), but they are not the commercial rules a
 reader will have in mind.

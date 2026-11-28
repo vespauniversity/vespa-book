@@ -1,4 +1,4 @@
-_Query 'running shoes', rank profile `hybrid_linear`, 1,303 matched, deployed_embedders: embedder=BAAI/bge-small-en-v1.5@5c38ec7c, colbert=colbert-ir/colbertv2.0@c1e84128_
+_Query 'running shoes', rank profile `hybrid_linear`, 1,300 matched, deployed_embedders: embedder=BAAI/bge-small-en-v1.5@5c38ec7c, colbert=colbert-ir/colbertv2.0@c1e84128_
 
 | rank | title | relevance |
 |---|---|---|

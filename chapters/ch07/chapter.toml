@@ -1,16 +1,15 @@
 [chapter]
 number = 7
-title = "Machine-Learned Ranking"
+title = "Adding neural rerankers"
 corpus_preset = "book"
 
 [bootstrap]
-# This chapter adds no field (its models are files under app/models/), so
-# its own bootstrap start point is identical to ch06's end state - the probe
-# below is ch06's own, copied unchanged rather than re-derived, because
-# nothing about what a fresh container needs before this chapter's profiles
-# can answer a query has changed. Continuing from chapter 6 is a deploy with
-# no feed; a fresh container still feeds once with all three components,
-# same as ch06.
+# This chapter adds the three indexing-time fields (`colbert`, `title_tokens`,
+# `text_tokens`) and the components that compute them, so continuing from
+# chapter 6's end state is a deploy and this chapter's one full feed; a fresh
+# container feeds once, with all three components. The probe below is this
+# chapter's own: nothing a fresh container needs before this chapter's
+# profiles can answer a query goes beyond the `colbert` field being filled.
 #
 # `colbert` is a mapped int8 tensor with no HNSW index, so the default
 # nearest-neighbour probe cannot see it. The probe below asks instead: one query
@@ -41,20 +40,24 @@ probe_params = [
 models = ["cross"]
 
 [requirements]
-# `"ml"` is new here: lightgbm, onnxmltools, onnx,
-# onnxruntime, scikit-learn, skl2onnx - `shared/requirements/lock/ml.txt`,
-# needed by this chapter's own tools (`train_ltr.py`, `export_onnx.py`), not
-# by the deployed application, which only reads the model files they produced.
+# `"ml"` is the group chapter 6's training already needed: lightgbm,
+# onnxmltools, onnx, onnxruntime, scikit-learn, skl2onnx -
+# `shared/requirements/lock/ml.txt`, needed by the training and export tools
+# this chapter runs (chapter 6's `train_ltr.py`, this chapter's
+# `export_onnx.py`), not by the deployed application, which only reads the
+# model files they produced.
 groups = ["base", "embed", "ml"]
 
 [tools]
 # The shared tools this chapter ships. A publish copies the union of these
 # lists, so a name missing from every chapter's is a script a reader is told to
-# run and does not have. Same list as ch06's: this chapter's own tools
-# (`ltr_data.py`, `train_ltr.py`, `export_onnx.py`) import `builds`,
-# `deployed`, `gains` and `hostinfo`, already in it, and
+# run and does not have. Chapter 6's list plus `models.py`, the pinned-model
+# fetcher the bootstrap uses for the cross-encoder. The tools this chapter
+# runs - chapter 6's `features_log.py` and `train_ltr.py` (which read the log
+# through the shared `ltr_data.py`) and this chapter's `export_onnx.py` -
+# import `builds`, `deployed`, `gains` and `hostinfo`, already in it, and
 # `benchmark_inference.py` / `test_model_parity.py` import `query.py`'s
-# client, also already in it - nothing new to add.
+# client, also already in it.
 shared = [
   "builds.py",
   "compare.py",
@@ -65,6 +68,7 @@ shared = [
   "gains.py",
   "hf.py",
   "hostinfo.py",
+  "ltr_data.py",
   "memory.py",
   "metrics.py",
   "models.py",

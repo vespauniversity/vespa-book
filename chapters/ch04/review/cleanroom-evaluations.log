@@ -1,0 +1,196 @@
+esci-us-hard-book-s42-kdd-v4 — 101,341 documents, gains `kdd`
+735 validation queries | lexical retrieval | profile bm25_tuned | hits 100 | 3 passes
+  warming through all 735 queries once; these are discarded
+  warming 100/735 queries
+  warming 200/735 queries
+  warming 300/735 queries
+  warming 400/735 queries
+  warming 500/735 queries
+  warming 600/735 queries
+  warming 700/735 queries
+  measuring pass 1/3 100/735 queries
+  measuring pass 1/3 200/735 queries
+  measuring pass 1/3 300/735 queries
+  measuring pass 1/3 400/735 queries
+  measuring pass 1/3 500/735 queries
+  measuring pass 1/3 600/735 queries
+  measuring pass 1/3 700/735 queries
+  measuring pass 2/3 100/735 queries
+  measuring pass 2/3 200/735 queries
+  measuring pass 2/3 300/735 queries
+  measuring pass 2/3 400/735 queries
+  measuring pass 2/3 500/735 queries
+  measuring pass 2/3 600/735 queries
+  measuring pass 2/3 700/735 queries
+  measuring pass 3/3 100/735 queries
+  measuring pass 3/3 200/735 queries
+  measuring pass 3/3 300/735 queries
+  measuring pass 3/3 400/735 queries
+  measuring pass 3/3 500/735 queries
+  measuring pass 3/3 600/735 queries
+  measuring pass 3/3 700/735 queries
+
+  735 queries
+  recall@10 0.298  recall@100 0.625
+  mrr 0.744
+  ndcg@10 0.437
+  mean 4.9 ms  p50 4.7 ms  p95 6.6 ms  p99 9.8 ms  max 16.2 ms
+  Warm readings. The whole query set was run once and discarded before any pass
+  was measured, so they describe a container whose index has already been
+  touched. A cold container answers its first queries more slowly; this book
+  does not measure by how much, or for how long.
+
+wrote chapters/ch04/expected/validation-bm25_tuned.json
+esci-us-hard-book-s42-kdd-v4 — 101,341 documents, gains `kdd`
+735 validation queries | semantic retrieval | profile semantic | hits 100 | 3 passes
+  warming through all 735 queries once; these are discarded
+  warming 100/735 queries
+  warming 200/735 queries
+  warming 300/735 queries
+  warming 400/735 queries
+  warming 500/735 queries
+  warming 600/735 queries
+  warming 700/735 queries
+  measuring pass 1/3 100/735 queries
+  measuring pass 1/3 200/735 queries
+  measuring pass 1/3 300/735 queries
+  measuring pass 1/3 400/735 queries
+  measuring pass 1/3 500/735 queries
+  measuring pass 1/3 600/735 queries
+  measuring pass 1/3 700/735 queries
+  measuring pass 2/3 100/735 queries
+  measuring pass 2/3 200/735 queries
+  measuring pass 2/3 300/735 queries
+  measuring pass 2/3 400/735 queries
+  measuring pass 2/3 500/735 queries
+  measuring pass 2/3 600/735 queries
+  measuring pass 2/3 700/735 queries
+  measuring pass 3/3 100/735 queries
+  measuring pass 3/3 200/735 queries
+  measuring pass 3/3 300/735 queries
+  measuring pass 3/3 400/735 queries
+  measuring pass 3/3 500/735 queries
+  measuring pass 3/3 600/735 queries
+  measuring pass 3/3 700/735 queries
+
+  735 queries
+  recall@10 0.309  recall@100 0.681
+  mrr 0.749
+  ndcg@10 0.452
+  mean 14.1 ms  p50 13.8 ms  p95 16.3 ms  p99 18.5 ms  max 28.9 ms
+  Warm readings. The whole query set was run once and discarded before any pass
+  was measured, so they describe a container whose index has already been
+  touched. A cold container answers its first queries more slowly; this book
+  does not measure by how much, or for how long.
+
+wrote chapters/ch04/expected/validation-semantic.json
+esci-us-hard-book-s42-kdd-v4 — 101,341 documents, gains `kdd`
+1050 test queries | lexical retrieval | profile bm25_tuned | hits 100 | 3 passes
+  warming through all 1050 queries once; these are discarded
+  warming 100/1050 queries
+  warming 200/1050 queries
+  warming 300/1050 queries
+  warming 400/1050 queries
+  warming 500/1050 queries
+  warming 600/1050 queries
+  warming 700/1050 queries
+  warming 800/1050 queries
+  warming 900/1050 queries
+  warming 1000/1050 queries
+  measuring pass 1/3 100/1050 queries
+  measuring pass 1/3 200/1050 queries
+  measuring pass 1/3 300/1050 queries
+  measuring pass 1/3 400/1050 queries
+  measuring pass 1/3 500/1050 queries
+  measuring pass 1/3 600/1050 queries
+  measuring pass 1/3 700/1050 queries
+  measuring pass 1/3 800/1050 queries
+  measuring pass 1/3 900/1050 queries
+  measuring pass 1/3 1000/1050 queries
+  measuring pass 2/3 100/1050 queries
+  measuring pass 2/3 200/1050 queries
+  measuring pass 2/3 300/1050 queries
+  measuring pass 2/3 400/1050 queries
+  measuring pass 2/3 500/1050 queries
+  measuring pass 2/3 600/1050 queries
+  measuring pass 2/3 700/1050 queries
+  measuring pass 2/3 800/1050 queries
+  measuring pass 2/3 900/1050 queries
+  measuring pass 2/3 1000/1050 queries
+  measuring pass 3/3 100/1050 queries
+  measuring pass 3/3 200/1050 queries
+  measuring pass 3/3 300/1050 queries
+  measuring pass 3/3 400/1050 queries
+  measuring pass 3/3 500/1050 queries
+  measuring pass 3/3 600/1050 queries
+  measuring pass 3/3 700/1050 queries
+  measuring pass 3/3 800/1050 queries
+  measuring pass 3/3 900/1050 queries
+  measuring pass 3/3 1000/1050 queries
+
+  1050 queries
+  recall@10 0.314  recall@100 0.645
+  mrr 0.755
+  ndcg@10 0.443
+  mean 4.6 ms  p50 4.4 ms  p95 6.2 ms  p99 10.1 ms  max 17.0 ms
+  Warm readings. The whole query set was run once and discarded before any pass
+  was measured, so they describe a container whose index has already been
+  touched. A cold container answers its first queries more slowly; this book
+  does not measure by how much, or for how long.
+
+wrote chapters/ch04/expected/test-bm25_tuned.json
+esci-us-hard-book-s42-kdd-v4 — 101,341 documents, gains `kdd`
+1050 test queries | semantic retrieval | profile semantic | hits 100 | 3 passes
+  warming through all 1050 queries once; these are discarded
+  warming 100/1050 queries
+  warming 200/1050 queries
+  warming 300/1050 queries
+  warming 400/1050 queries
+  warming 500/1050 queries
+  warming 600/1050 queries
+  warming 700/1050 queries
+  warming 800/1050 queries
+  warming 900/1050 queries
+  warming 1000/1050 queries
+  measuring pass 1/3 100/1050 queries
+  measuring pass 1/3 200/1050 queries
+  measuring pass 1/3 300/1050 queries
+  measuring pass 1/3 400/1050 queries
+  measuring pass 1/3 500/1050 queries
+  measuring pass 1/3 600/1050 queries
+  measuring pass 1/3 700/1050 queries
+  measuring pass 1/3 800/1050 queries
+  measuring pass 1/3 900/1050 queries
+  measuring pass 1/3 1000/1050 queries
+  measuring pass 2/3 100/1050 queries
+  measuring pass 2/3 200/1050 queries
+  measuring pass 2/3 300/1050 queries
+  measuring pass 2/3 400/1050 queries
+  measuring pass 2/3 500/1050 queries
+  measuring pass 2/3 600/1050 queries
+  measuring pass 2/3 700/1050 queries
+  measuring pass 2/3 800/1050 queries
+  measuring pass 2/3 900/1050 queries
+  measuring pass 2/3 1000/1050 queries
+  measuring pass 3/3 100/1050 queries
+  measuring pass 3/3 200/1050 queries
+  measuring pass 3/3 300/1050 queries
+  measuring pass 3/3 400/1050 queries
+  measuring pass 3/3 500/1050 queries
+  measuring pass 3/3 600/1050 queries
+  measuring pass 3/3 700/1050 queries
+  measuring pass 3/3 800/1050 queries
+  measuring pass 3/3 900/1050 queries
+  measuring pass 3/3 1000/1050 queries
+
+  1050 queries
+  recall@10 0.317  recall@100 0.685
+  mrr 0.746
+  ndcg@10 0.453
+  mean 14.0 ms  p50 13.8 ms  p95 16.4 ms  p99 18.1 ms  max 25.5 ms
+  Warm readings. The whole query set was run once and discarded before any pass
+  was measured, so they describe a container whose index has already been
+  touched. A cold container answers its first queries more slowly; this book
+  does not measure by how much, or for how long.
+
+wrote chapters/ch04/expected/test-semantic.json

@@ -145,7 +145,7 @@ schema product {
   # given to read decides what it can add: the title-only input
   # (`title_tokens`, above) hands the model the title alone; this field hands
   # the same model the bullets too - the title followed by the bullets joined
-  # with spaces. `title_tokens` is what chapter 6's title-only control
+  # with spaces. `title_tokens` is what chapter 7's title-only control
   # (`phased_title`) and its negative example (`phased_replace`) read.
   field text_tokens type tensor<float>(d0[256]) {
     indexing: (input title || "") . " . " . (input bullets | join " ") | embed tokenizer | attribute

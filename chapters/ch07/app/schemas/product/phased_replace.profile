@@ -1,10 +1,10 @@
 rank-profile phased_replace inherits hybrid_rrf {
-    # Chapter 6's negative example, kept so the reader can see why
+    # The negative example, kept so the reader can see why
     # the real funnel below (`phased`) is built the way it is. Every phase
     # here *replaces* the score the phase before it computed - second-phase
     # scores with `max_sim` alone, global-phase with the cross-encoder logit
     # alone - so each reranker competes with the stage in front of it instead
-    # of adding to it. Measured: on top of chapter 6's fused first stage,
+    # of adding to it. Measured: on top of chapter 5's fused first stage,
     # ColBERT's second phase never beats reranking nothing -
     # every rerank count from 25 upward is at or below the floor, and 100 and
     # above are a real decline. As reasoning rather than a measurement here:

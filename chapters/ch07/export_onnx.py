@@ -3,7 +3,7 @@ with the model it came from - the export half of the parity test (the
 other half, engine vs offline, is `test_model_parity.py`).
 
 **Reads the native LightGBM file, not the served JSON**
-(`train_ltr.py`'s docstring): `train_ltr.py --native-out` writes it, next to
+(`chapters/ch06/train_ltr.py`'s docstring): `train_ltr.py --native-out` writes it, next to
 the `dump_model()` JSON `train_ltr.py --model-out` writes for the deployed
 profile. Passing the JSON here fails fast with the reload error this file
 found instead of a confusing one from inside `onnxmltools`.

@@ -7,8 +7,8 @@
 | fox_staff | 1 | semantic | 735 | 7350 | 0 |
 | fox_staff | 1 | hybrid | 735 | 7350 | 0 |
 | marketplace_staff | 1 | lexical | 735 | 6635 | 0 |
-| marketplace_staff | 1 | semantic | 735 | 6212 | 0 |
-| marketplace_staff | 1 | hybrid | 735 | 7294 | 0 |
+| marketplace_staff | 1 | semantic | 735 | 6279 | 0 |
+| marketplace_staff | 1 | hybrid | 735 | 7267 | 0 |
 | agency | 3 | lexical | 735 | 5402 | 0 |
 | agency | 3 | semantic | 735 | 7350 | 0 |
 | agency | 3 | hybrid | 735 | 7350 | 0 |

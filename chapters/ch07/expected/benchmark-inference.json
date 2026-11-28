@@ -15,70 +15,70 @@
     {
       "n": 10,
       "fetch_ms": {
-        "p50": 71.323,
-        "p95": 75.744
+        "p50": 73.51,
+        "p95": 79.402
       },
       "ship_score_ms": {
-        "p50": 2.463,
-        "p95": 3.745
+        "p50": 2.848,
+        "p95": 3.809
       },
       "total_external_ms": {
-        "p50": 73.914,
-        "p95": 78.487
+        "p50": 76.305,
+        "p95": 81.84
       },
       "engine_ms": {
-        "p50": 68.83,
-        "p95": 72.724
+        "p50": 69.546,
+        "p95": 73.339
       },
       "bytes_per_request": {
-        "p50": 6270,
-        "p95": 6965
+        "p50": 6275,
+        "p95": 6970
       }
     },
     {
       "n": 25,
       "fetch_ms": {
-        "p50": 71.961,
-        "p95": 76.291
+        "p50": 74.918,
+        "p95": 78.703
       },
       "ship_score_ms": {
-        "p50": 2.742,
-        "p95": 4.046
+        "p50": 2.983,
+        "p95": 3.961
       },
       "total_external_ms": {
-        "p50": 74.869,
-        "p95": 79.359
+        "p50": 78.063,
+        "p95": 82.025
       },
       "engine_ms": {
-        "p50": 69.72,
-        "p95": 73.639
+        "p50": 71.766,
+        "p95": 74.899
       },
       "bytes_per_request": {
-        "p50": 15605,
-        "p95": 17209
+        "p50": 15603,
+        "p95": 17194
       }
     },
     {
       "n": 100,
       "fetch_ms": {
-        "p50": 77.442,
-        "p95": 82.605
+        "p50": 79.522,
+        "p95": 83.473
       },
       "ship_score_ms": {
-        "p50": 2.006,
-        "p95": 3.504
+        "p50": 2.034,
+        "p95": 3.662
       },
       "total_external_ms": {
-        "p50": 79.72,
-        "p95": 84.726
+        "p50": 81.818,
+        "p95": 86.042
       },
       "engine_ms": {
-        "p50": 73.187,
-        "p95": 78.752
+        "p50": 75.053,
+        "p95": 79.416
       },
       "bytes_per_request": {
         "p50": 61264,
-        "p95": 67527
+        "p95": 67543
       }
     }
   ],
@@ -90,7 +90,7 @@
   },
   "deployed_embedders": "embedder=BAAI/bge-small-en-v1.5@5c38ec7c, colbert=colbert-ir/colbertv2.0@c1e84128",
   "host": {
-    "captured_at": "2026-09-23T02:57:47Z",
+    "captured_at": "2026-11-23T05:35:49Z",
     "os": "Darwin 24.6.0",
     "arch": "arm64",
     "cpu": "Apple M4 Pro",
@@ -100,7 +100,11 @@
     "docker": {
       "cpus": 4,
       "memory_gb": 10.4,
-      "server_version": "29.1.3"
+      "server_version": "29.1.3",
+      "runtime": "Rancher Desktop",
+      "runtime_name": "lima-rancher-desktop",
+      "runtime_os": "Alpine Linux v3.23",
+      "context": "rancher-desktop"
     }
   }
 }
