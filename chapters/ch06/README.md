@@ -9,7 +9,7 @@ The chapter builds the feature log the model learns from, trains the model, serv
 
 The book explains what each step does and why. This page is the practical half: what to run, in the same order as the chapter, what you should see, and what to do when something goes wrong.
 
-## What is in this directory
+**What is in this directory**
 
 ```
 chapters/ch06/
@@ -41,7 +41,21 @@ chapters/ch06/
 
 The evaluation, comparison, query and memory tools are shared by every chapter and live in `shared/tools/`.
 
-## What you need
+## Understanding Multi-Stage Ranking
+
+The first phase scores every match. The learned second phase spends more computation on the top 400 candidates per content node.
+
+### How Vespa Runs the Stages
+
+The first and second phases both run on the content node. The global phase runs in the container after the results merge. This chapter disables global-phase reranking in `first_stage` and the learned profiles. Find the rank profiles under `app/schemas/product/`.
+
+## First-Phase Scoring Across All Matches
+
+`first_stage` uses Chapter 5's `hybrid_rrf` first-phase expression with global-phase reranking disabled, so the first-phase score gives the final order.
+
+### Starting the Chapter
+
+**What you need**
 
 The same as Chapter 5, plus one group of Python packages for training.
 
@@ -55,8 +69,6 @@ The same as Chapter 5, plus one group of Python packages for training.
 | Network | — | Access to Hugging Face, only when starting fresh. |
 
 Every pinned version is listed in `docs/pins.md` at the repository root.
-
-## Run it
 
 From the repository root:
 
@@ -82,28 +94,17 @@ A successful run ends with:
    embedders  embedder=BAAI/bge-small-en-v1.5@5c38ec7c
 ```
 
-## The commands in this chapter
-
-The steps below follow the chapter, section by section. Run them from the repository root after `bootstrap.sh` has finished.
+Run the remaining commands from the repository root after `bootstrap.sh` has finished.
 
 Most commands save their result in `expected/`, replacing the book's copy of that file, so that `git diff chapters/ch06/expected/` shows how your run compares with the book's. To put the book's files back, run `git checkout chapters/ch06/expected/`.
 
-**Run the memory reading first.** If you want a memory figure comparable with the book's, take it straight after a fresh bootstrap, before any query. It takes at least twenty minutes; the command is under *What the second phase costs*.
+**Run the memory reading first.** If you want a memory figure comparable with the book's, take it straight after a fresh bootstrap, before any query. It takes at least twenty minutes. The command is in [Measuring the Cost of Second-Phase Ranking](#measuring-the-cost-of-second-phase-ranking).
 
 **Budget your time.** Each retrieval-mode evaluation runs the query set once as a warm-up and then three measured passes, so it takes a few minutes. Going by the recorded latencies, the seven retrieval-mode evaluations together take roughly a quarter of an hour on the reference machine. The training grid trains sixteen models and is the longest training command. Everything else finishes in seconds or only reads files.
 
-**Two modes.** Every evaluation asks for 400 hits, so the vector side also asks for 400 neighbours.
+### The Baseline
 
-- **Retrieval mode**, the default, runs each query against the whole catalogue, as a shopper's search does.
-- **Rerank mode**, `--mode rerank`, restricts each query to the products judged for it, the task the model is trained on. With `--passes 1`, it runs one measured pass.
-
-### Why one ranking function is rarely enough
-
-Nothing to run. The three ranking phases are declared in each rank profile under `app/schemas/product/`.
-
-### First-phase scoring across all matches
-
-**The baseline.** `first_stage` is Chapter 5's `hybrid_rrf` with its global phase turned off, so the first phase's score is the final order. Validation and test:
+Run `first_stage` on validation and test. Both evaluations request 400 hits and 400 vector neighbours.
 
 ```
 .venv/bin/python shared/tools/evaluate.py --split validation --retriever hybrid --ranking first_stage --hits 400 --label first_stage --block headline --out chapters/ch06/expected/validation-first_stage.json > chapters/ch06/expected/validation-first_stage.block.md
@@ -117,9 +118,23 @@ Nothing to run. The three ranking phases are declared in each rank profile under
 | Validation | 0.482 | 0.332 | 0.691 | 0.778 |
 | Test | 0.489 | 0.347 | 0.706 | 0.790 |
 
-### Rank features and the feature log
+## Rank Features and the Feature Log
 
-**The feature log.** One command per split. Each sends Chapter 5's union request to the `features` profile, restricted to the products judged for each query, and records the fifty features for every judged pair:
+### What the Engine Can Compute About a Candidate
+
+Vespa computes rank features for each query and product pair, including term coverage, proximity, BM25 and vector closeness. The trained model uses these values to score candidates.
+
+### The Features Profile
+
+`app/schemas/product/features.profile` inherits `hybrid_rrf` and exposes 50 values through `match-features`, including the first phase's lexical and vector scores.
+
+### Feature Normalization
+
+LightGBM's trees compare individual features against thresholds, so the training log can use BM25 scores and vector closeness on their original scales.
+
+### The Feature Log
+
+Run one command per split, then print the combined report. For each split, `features_log.py` sends Chapter 5's union request through the `features` profile, restricts each query to its judged products, and records all fifty features for every judged pair.
 
 ```
 .venv/bin/python chapters/ch06/features_log.py --split train --out chapters/ch06/expected/features-train.json
@@ -140,11 +155,23 @@ The logs themselves are CSV files under `builds/esci-us-hard-book-s42-kdd-v4/fea
 
 Each log has 54 columns: four that identify the row and the fifty features. Every judged pair is retrieved by the union request, so every row is a candidate the second phase will actually meet.
 
-**Training-serving skew.** The `features` and `first_stage` profiles set BM25's four field-length averages explicitly in a `rank-properties` block, and the model profiles inherit them. As a result, the five BM25-based columns of your log match the book's on every feed. Only the `vector` column can differ, by a few thousandths, because the HNSW graph is built slightly differently on every feed.
+### Training-Serving Skew in Practice
 
-### Learning a second phase from the log
+The `features` and `first_stage` profiles set BM25's four field-length averages explicitly in a `rank-properties` block, and the model profiles inherit them. As a result, the five BM25-based columns of your log match the book's on every feed. Only the `vector` column can differ, by a few thousandths, because the HNSW graph is built slightly differently on every feed.
 
-**Choosing a shape offline.** Train the served model (3 × 100), two more shapes, and the sixteen-shape grid, then print the grid:
+## Learning a Second Phase from the Log
+
+### Learning to Rank
+
+The training script uses LambdaRank to give more weight to ordering errors that have a larger effect on NDCG@10.
+
+### Gradient-Boosted Decision Trees
+
+LightGBM builds trees in sequence. Each tree uses feature thresholds to refine the ranking scores produced by the previous trees.
+
+### Choosing a Model Configuration Offline
+
+Train the served model (3 × 100), two more shapes, and the sixteen-shape grid, then print the grid.
 
 ```
 .venv/bin/python chapters/ch06/train_ltr.py --split train --model second --leaves 3 --rounds 100 --out chapters/ch06/expected/train-text.json --model-out chapters/ch06/app/models/ltr_text.json
@@ -171,7 +198,9 @@ Training uses lambdarank, seed 42 and LightGBM's deterministic mode.
 - The grid's choice is 3 × 300 at 0.7467.
 - Deeper trees and longer training score lower, down to 0.7257 for 31 × 800.
 
-**Serving the model in a second phase.** The `ltr_text` profile runs the model as a second phase over the top 400 and turns the inherited global phase off. Deploy the package with the model files you trained:
+### Serving the Model in a Second Phase
+
+The `ltr_text` profile runs the model as a second phase over the top 400 candidates per content node and turns the inherited global phase off. Deploy the package with the model files you trained.
 
 ```
 vespa deploy --wait 300 chapters/ch06/app
@@ -179,16 +208,22 @@ vespa deploy --wait 300 chapters/ch06/app
 
 **What you should see:** `Success: Deployed 'chapters/ch06/app'`, the same `document-summary 'context'` warning, and a wait for the deployment to converge. If you skipped training, this redeploys the shipped files and nothing changes.
 
-### Does the learned second phase beat the first phase?
+## Evaluating the Learned Second Phase
 
-**Retrieval mode.** The learned second phase on both splits; the first phase was evaluated above:
+Every evaluation asks for 400 hits, so the vector side also asks for 400 neighbours.
+
+### Retrieval Mode
+
+Retrieval mode is the default. It searches the whole catalogue. Run the learned second phase on both splits. The first-phase results are under [The Baseline](#the-baseline).
 
 ```
 .venv/bin/python shared/tools/evaluate.py --split validation --retriever hybrid --ranking ltr_text --hits 400 --label ltr_text --block headline --out chapters/ch06/expected/validation-ltr_text.json > chapters/ch06/expected/validation-ltr_text.block.md
 .venv/bin/python shared/tools/evaluate.py --split test --retriever hybrid --ranking ltr_text --hits 400 --label ltr_text --block headline --out chapters/ch06/expected/test-ltr_text.json > chapters/ch06/expected/test-ltr_text.block.md
 ```
 
-**Rerank mode.** Both profiles, both splits, restricted to the judged products:
+### Rerank Mode
+
+Rerank mode (`--mode rerank`) restricts each query to its judged products. Run both profiles on both splits. `--passes 1` runs one measured pass.
 
 ```
 .venv/bin/python shared/tools/evaluate.py --split validation --retriever hybrid --ranking first_stage --hits 400 --mode rerank --passes 1 --label first_stage --block headline --out chapters/ch06/expected/validation-first_stage-rerank.json > chapters/ch06/expected/validation-first_stage-rerank.block.md
@@ -197,7 +232,7 @@ vespa deploy --wait 300 chapters/ch06/app
 .venv/bin/python shared/tools/evaluate.py --split test --retriever hybrid --ranking ltr_text --hits 400 --mode rerank --passes 1 --label ltr_text --block headline --out chapters/ch06/expected/test-ltr_text-rerank.json > chapters/ch06/expected/test-ltr_text-rerank.block.md
 ```
 
-**The comparisons.** These read the reports and query nothing. The validation comparison also reads the three shape reports from *Choosing the shape in the engine*, so run those evaluations first:
+**The comparisons.** These read the evaluation reports. The validation comparison also reads the three model reports from [Selecting the Model Configuration in Vespa](#selecting-the-model-configuration-in-vespa), so run those evaluations first.
 
 ```
 .venv/bin/python shared/tools/compare.py --block comparison --baseline first_stage chapters/ch06/expected/validation-first_stage.json chapters/ch06/expected/validation-ltr_text.json chapters/ch06/expected/validation-ltr_text_3x50.json chapters/ch06/expected/validation-ltr_text_3x200.json chapters/ch06/expected/validation-ltr_text_grid.json > chapters/ch06/expected/compare-validation-vs-first-stage.block.md
@@ -221,7 +256,7 @@ vespa deploy --wait 300 chapters/ch06/app
 - In retrieval mode, Recall@100 is inside the noise on both splits: +0.001 on validation and +0.003 on test. A second phase only reorders the first phase's top 400.
 - In rerank mode, Recall@100 is 1.000 by construction, because every judged product is returned; only the order is measured.
 
-### What the model reads, and why the gain is small
+## Understanding the Limited Gains from LightGBM
 
 The served model's gain per feature, printed from its training report:
 
@@ -235,7 +270,11 @@ The served model's gain per feature, printed from its training report:
 - Then `textSimilarity(title).score` 256.4, `lexical` 227.3, `fieldMatch(title)` 176.1 and `brand_score` 174.0.
 - Twenty-one of the fifty features have gain above zero; the other twenty-nine are never used.
 
-### Choosing the shape in the engine
+### The Data Available to the Model
+
+The catalogue supplies product text and human relevance judgments. The model learns from text matching and vector similarity because ESCI has no click, purchase, price or rating data.
+
+## Selecting the Model Configuration in Vespa
 
 The other three shapes, validation only, in retrieval mode. Test is read only for the served shape:
 
@@ -246,7 +285,7 @@ The other three shapes, validation only, in retrieval mode. Test is read only fo
 .venv/bin/python shared/tools/compare.py --block evaluations chapters/ch06/expected/validation-first_stage.json chapters/ch06/expected/validation-ltr_text.json chapters/ch06/expected/validation-ltr_text_3x50.json chapters/ch06/expected/validation-ltr_text_3x200.json chapters/ch06/expected/validation-ltr_text_grid.json > chapters/ch06/expected/compare-validation-evaluations.block.md
 ```
 
-Then run the validation comparison from the previous section, which reads these reports.
+Then run the validation comparison in [Evaluating the Learned Second Phase](#evaluating-the-learned-second-phase), which reads these reports.
 
 **What you should see:** NDCG@10 between 0.487 and 0.489 for every shape. Against `first_stage`:
 
@@ -259,7 +298,7 @@ Then run the validation comparison from the previous section, which reads these 
 
 All four are inside the noise. The grid's offline choice, 3 × 300, is the lowest in the engine.
 
-### What the second phase costs
+## Measuring the Cost of Second-Phase Ranking
 
 **Latency,** from the validation reports above:
 
@@ -277,33 +316,24 @@ All four are inside the noise. The grid's offline choice, 3 × 300, is the lowes
 
 **What you should see:** about 932 MB for the index, beside 156 MB computed by hand for the title vectors (101,341 × 384 × 4 bytes). Check that the report says `settled: true`. The model files are not in this figure; they are read by the ranking code, not stored per document.
 
-### One query under both profiles
+## Summary
 
-The running query, top ten, under each profile:
+The learned second phase improves NDCG@10 on judged products, while its gains on full-catalogue retrieval fall within measurement noise on both splits. The 3 × 100 model scored highest on validation in Vespa. Vector similarity and title completeness account for about 80% of its feature importance by gain.
 
-```
-.venv/bin/python shared/tools/query.py --query "running shoes" --retriever hybrid --ranking ltr_text --hits 10 --block features > chapters/ch06/expected/features-running-shoes-ltr_text.block.md
-.venv/bin/python shared/tools/query.py --query "running shoes" --retriever hybrid --ranking first_stage --hits 10 --block features > chapters/ch06/expected/features-running-shoes-first_stage.block.md
-```
+---
 
-**What you should see:**
+**Comparing your run with the book's**
 
-- **Under `ltr_text`:** the order follows `ltr_score`, from 1.396 down to 1.070. The first two rows, *Mens Running Shoes Non Slip Athletic Walking Blade Type Sneakers* in white and in black, tie at exactly 1.396.
-- **Under `first_stage`:** the same two products score 1.731 and 1.733, at ranks 6 and 4. The top result is *Haforever Men's Running Shoes* at 1.742.
-
-## Comparing your run with the book's
-
-`expected/` holds the output of every command above, exactly as it ran when the book was written. Five kinds of number are in there, and they behave differently:
+`expected/` holds the reference output from the book's run. Compare the following measurements with your own run.
 
 - **Counts from the feature log.** Queries, pairs and labels come back exactly.
 - **Training numbers.** The offline grid, the feature importance and the model files' sha256 come back exactly when your log matches the book's. The BM25 columns always do, because the averages are pinned. The `vector` column can move by a few thousandths between feeds; if it crosses a tree threshold, a model file's checksum and its importance values can change.
 - **Quality numbers.** NDCG@10, recall and MRR in both modes should come back within a few thousandths, because the vector side uses an HNSW graph. A difference whose interval sits close to zero, such as validation's retrieval-mode +0.008 [−0.001, +0.016], can flip between **real** and **inside the noise** on another feed.
-- **The worked query.** Scores can move in the thousandths, and tied products may print in either order.
 - **Cost numbers.** Bootstrap timings, latency and memory. These describe one machine on one day (an Apple M4 Pro, Docker with 4 CPUs / 10 GB), one query at a time, after a discarded warm-up pass. Yours will differ, and that is expected.
 
 After a run, `git diff chapters/ch06/expected/` shows every difference.
 
-## If something goes wrong
+**If something goes wrong**
 
 **`ModuleNotFoundError: No module named 'lightgbm'`** — the `ml` requirements group is not installed. Run `./bootstrap.sh ch06` again; a venv copied from Chapter 5 does not have it.
 
@@ -315,7 +345,7 @@ After a run, `git diff chapters/ch06/expected/` shows every difference.
 
 **`train_ltr.py` trains on the wrong columns** — a later chapter's feature log written to the same `builds/…/features/` path replaces this chapter's. Rerun this chapter's three `features_log.py` commands, then train again. Compare the `columns` list in your training report with the committed one.
 
-**The comparison command fails on a missing report** — `compare-validation-vs-first-stage` reads the three shape reports. Run the evaluations in *Choosing the shape in the engine* first.
+**The comparison command fails on a missing report** — `compare-validation-vs-first-stage` reads the three shape reports. Run the evaluations in [Selecting the Model Configuration in Vespa](#selecting-the-model-configuration-in-vespa) first.
 
 **The memory reading is higher than the book's** — the container has a longer history. The book's reading was taken straight after a fresh feed. If the report says `settled: false`, run it again when nothing else is querying the container.
 
@@ -323,7 +353,7 @@ After a run, `git diff chapters/ch06/expected/` shows every difference.
 
 **The container fails to start because a port is already allocated** — something else on your machine is using port 8080 or 19071. Stop it, or stop the other Vespa container, then rerun with `--fresh`.
 
-## Next
+**Next**
 
 When you are ready for Chapter 7:
 
