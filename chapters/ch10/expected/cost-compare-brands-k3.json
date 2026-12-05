@@ -1,0 +1,395 @@
+{
+  "build": "esci-us-hard-book-s42-kdd-v4",
+  "split": "test",
+  "deployed_embedders": "embedder=BAAI/bge-small-en-v1.5@5c38ec7c, colbert=colbert-ir/colbertv2.0@c1e84128",
+  "vespa": "8.788.13",
+  "logs": {
+    "tools": {
+      "file": "llm-tools-brands-k3.jsonl",
+      "dates": [
+        "2026-11-24"
+      ]
+    },
+    "query": {
+      "file": "llm-query-brands-k3.jsonl",
+      "dates": [
+        "2026-11-17"
+      ]
+    },
+    "vespa": {
+      "file": "llm-query-vespa-brands-k3.jsonl",
+      "dates": [
+        "2026-11-18"
+      ]
+    },
+    "plain": {
+      "file": "llm-query-vespa-plain-brands-k3.jsonl",
+      "dates": [
+        "2026-11-22"
+      ]
+    }
+  },
+  "rows": {
+    "tools": {
+      "label": "tool surface",
+      "n": 872,
+      "surface": "tools",
+      "skill": null,
+      "mean": {
+        "prompt_chars": 12849.26376146789,
+        "tokens": 3460.6387614678897,
+        "usd": 0.006921277522935779,
+        "turns": 3.977064220183486,
+        "llm_s": 8.627451490825697,
+        "engine_ms": 55.504587155963286,
+        "queries": 2.9827981651376145,
+        "api_tokens": 3460.6387614678897,
+        "api_usd": 0.006921277522935779
+      },
+      "api": {
+        "prompt_tokens": 3017677.0,
+        "counted_equals_api": true
+      },
+      "engine_ms": {
+        "mean": 55.5045871559633,
+        "p50": 55.0,
+        "p95": 70.6,
+        "p99": 81.19999999999999,
+        "max": 131.70000000000002
+      },
+      "queries_per_task": {
+        "p50": 3.0,
+        "p95": 3.0
+      },
+      "queries_per_task_mean": 2.9827981651376145,
+      "totals": {
+        "prompt_chars": 11204558.0,
+        "tokens": 3017677.0,
+        "turns": 3468.0,
+        "llm_s": 7523.1377000000075
+      }
+    },
+    "query": {
+      "label": "query surface, the chapter's description",
+      "n": 872,
+      "surface": "query",
+      "skill": {
+        "source": "chapters/ch10/expected/skill.md",
+        "chars": 3809,
+        "sha256": "fd326a68c734a9048d6422ac624001b4824eff0821c9d7371a1b896ec5ac4590"
+      },
+      "mean": {
+        "prompt_chars": 29372.939220183485,
+        "tokens": 7589.877293577982,
+        "usd": 0.015179754587155979,
+        "turns": 3.919724770642202,
+        "llm_s": 10.474394380733953,
+        "engine_ms": 19.20045871559633,
+        "queries": 2.9759174311926606
+      },
+      "api": null,
+      "engine_ms": {
+        "mean": 19.20045871559633,
+        "p50": 17.2,
+        "p95": 33.9,
+        "p99": 52.0,
+        "max": 67.2
+      },
+      "queries_per_task": {
+        "p50": 3.0,
+        "p95": 4.0
+      },
+      "queries_per_task_mean": 2.9759174311926606,
+      "totals": {
+        "prompt_chars": 25613203.0,
+        "tokens": 6618373.0,
+        "turns": 3418.0,
+        "llm_s": 9133.671900000007
+      }
+    },
+    "vespa": {
+      "label": "query surface, the engine's description",
+      "n": 872,
+      "surface": "query",
+      "skill": {
+        "source": "chapters/ch10/expected/skill-vespa.md",
+        "chars": 8533,
+        "sha256": "418903ce6f5fec2b1ae76eee6431e3cb78dd0acde743798a950ec2bbd18a690a"
+      },
+      "mean": {
+        "prompt_chars": 48535.55504587156,
+        "tokens": 13031.871559633028,
+        "usd": 0.02606374311926604,
+        "turns": 3.958715596330275,
+        "llm_s": 10.656986238532108,
+        "engine_ms": 38.66559633027519,
+        "queries": 3.055045871559633
+      },
+      "api": null,
+      "engine_ms": {
+        "mean": 38.66559633027523,
+        "p50": 29.700000000000003,
+        "p95": 74.1,
+        "p99": 114.30000000000001,
+        "max": 1193.3000000000002
+      },
+      "queries_per_task": {
+        "p50": 3.0,
+        "p95": 4.0
+      },
+      "queries_per_task_mean": 3.055045871559633,
+      "totals": {
+        "prompt_chars": 42323004.0,
+        "tokens": 11363792.0,
+        "turns": 3452.0,
+        "llm_s": 9292.891999999998
+      }
+    },
+    "plain": {
+      "label": "query surface, the engine's description without its explanation lines",
+      "n": 872,
+      "surface": "query",
+      "skill": {
+        "source": "chapters/ch10/expected/skill-vespa-plain.md",
+        "chars": 4847,
+        "sha256": "f043ee613939e415ceb5624b80d09864c8e4d19f41554644415c4f748d6c58b6"
+      },
+      "mean": {
+        "prompt_chars": 33105.706422018346,
+        "tokens": 9683.016055045871,
+        "usd": 0.019366032110091743,
+        "turns": 3.94151376146789,
+        "llm_s": 8.653528096330286,
+        "engine_ms": 24.889105504587143,
+        "queries": 3.044724770642202,
+        "api_tokens": 9683.016055045871,
+        "api_usd": 0.019366032110091743
+      },
+      "api": {
+        "prompt_tokens": 8443590.0,
+        "counted_equals_api": true
+      },
+      "engine_ms": {
+        "mean": 24.889105504587157,
+        "p50": 23.200000000000003,
+        "p95": 37.2,
+        "p99": 53.7,
+        "max": 109.89999999999999
+      },
+      "queries_per_task": {
+        "p50": 3.0,
+        "p95": 4.0
+      },
+      "queries_per_task_mean": 3.044724770642202,
+      "totals": {
+        "prompt_chars": 28868176.0,
+        "tokens": 8443590.0,
+        "turns": 3437.0,
+        "llm_s": 7545.876500000009
+      }
+    }
+  },
+  "arms": [
+    "tools",
+    "query",
+    "vespa",
+    "plain"
+  ],
+  "differences": [
+    {
+      "b": "query",
+      "a": "tools",
+      "label": "the chapter's description minus the tool surface",
+      "delta": {
+        "prompt_chars": {
+          "delta": 16523.675458715596,
+          "lo": 16316.413990825688,
+          "hi": 16711.913990825688,
+          "significant": true,
+          "n": 872
+        },
+        "tokens": {
+          "delta": 4129.238532110092,
+          "lo": 4073.315366972477,
+          "hi": 4179.1158256880735,
+          "significant": true,
+          "n": 872
+        },
+        "usd": {
+          "delta": 0.008258477064220183,
+          "lo": 0.008146630733944955,
+          "hi": 0.008358231651376146,
+          "significant": true,
+          "n": 872
+        },
+        "turns": {
+          "delta": -0.05733944954128441,
+          "lo": -0.08027522935779817,
+          "hi": -0.033256880733944956,
+          "significant": true,
+          "n": 872
+        },
+        "llm_s": {
+          "delta": 1.846942889908257,
+          "lo": 1.6841448394495413,
+          "hi": 2.0307355504587155,
+          "significant": true,
+          "n": 872
+        },
+        "engine_ms": {
+          "delta": -36.30412844036697,
+          "lo": -37.06961009174312,
+          "hi": -35.5552752293578,
+          "significant": true,
+          "n": 872
+        },
+        "queries": {
+          "delta": -0.006880733944954129,
+          "lo": -0.03555045871559633,
+          "hi": 0.021788990825688075,
+          "significant": false,
+          "n": 872
+        }
+      }
+    },
+    {
+      "b": "vespa",
+      "a": "query",
+      "label": "the engine's description minus the chapter's",
+      "delta": {
+        "prompt_chars": {
+          "delta": 19162.615825688074,
+          "lo": 18916.227064220184,
+          "hi": 19413.903669724772,
+          "significant": true,
+          "n": 872
+        },
+        "tokens": {
+          "delta": 5441.994266055046,
+          "lo": 5376.016055045871,
+          "hi": 5508.894495412844,
+          "significant": true,
+          "n": 872
+        },
+        "usd": {
+          "delta": 0.010883988532110091,
+          "lo": 0.010752032110091743,
+          "hi": 0.011017788990825688,
+          "significant": true,
+          "n": 872
+        },
+        "turns": {
+          "delta": 0.0389908256880734,
+          "lo": 0.017201834862385322,
+          "hi": 0.06077981651376147,
+          "significant": true,
+          "n": 872
+        },
+        "llm_s": {
+          "delta": 0.18259185779816509,
+          "lo": -0.020986009174311912,
+          "hi": 0.3831372706422017,
+          "significant": false,
+          "n": 872
+        },
+        "engine_ms": {
+          "delta": 19.4651376146789,
+          "lo": 16.53360091743119,
+          "hi": 23.385894495412845,
+          "significant": true,
+          "n": 872
+        },
+        "queries": {
+          "delta": 0.07912844036697247,
+          "lo": 0.047018348623853214,
+          "hi": 0.11123853211009174,
+          "significant": true,
+          "n": 872
+        }
+      }
+    },
+    {
+      "b": "plain",
+      "a": "vespa",
+      "label": "the engine's description without its explanation lines minus with them",
+      "delta": {
+        "prompt_chars": {
+          "delta": -15429.848623853211,
+          "lo": -15672.516055045871,
+          "hi": -15206.511467889908,
+          "significant": true,
+          "n": 872
+        },
+        "tokens": {
+          "delta": -3348.855504587156,
+          "lo": -3417.0756880733943,
+          "hi": -3286.869266055046,
+          "significant": true,
+          "n": 872
+        },
+        "usd": {
+          "delta": -0.006697711009174313,
+          "lo": -0.006834151376146789,
+          "hi": -0.006573738532110091,
+          "significant": true,
+          "n": 872
+        },
+        "turns": {
+          "delta": -0.017201834862385322,
+          "lo": -0.03669724770642202,
+          "hi": 0.0011467889908256881,
+          "significant": false,
+          "n": 872
+        },
+        "llm_s": {
+          "delta": -2.003458142201835,
+          "lo": -2.166910321100917,
+          "hi": -1.8463227064220185,
+          "significant": true,
+          "n": 872
+        },
+        "engine_ms": {
+          "delta": -13.776490825688073,
+          "lo": -17.751490825688073,
+          "hi": -10.859862385321101,
+          "significant": true,
+          "n": 872
+        },
+        "queries": {
+          "delta": -0.010321100917431193,
+          "lo": -0.0389908256880734,
+          "hi": 0.01834862385321101,
+          "significant": false,
+          "n": 872
+        }
+      }
+    }
+  ],
+  "planner": "llm",
+  "shape": "brands",
+  "k": 3,
+  "oracle_mode": false,
+  "tenant": null,
+  "model": "gpt-6-sol",
+  "encoding": "o200k_base",
+  "wrapping_tokens_per_request": 46,
+  "usd_per_million_input_tokens": 2.0,
+  "host": {
+    "captured_at": "2026-11-23T22:15:24Z",
+    "os": "Darwin 24.6.0",
+    "arch": "arm64",
+    "cpu": "Apple M4 Pro",
+    "cpu_count": 14,
+    "memory_gb": 25.8,
+    "python": "3.11.13",
+    "docker": {
+      "cpus": 4,
+      "memory_gb": 10.4,
+      "server_version": "29.1.3",
+      "runtime": "Rancher Desktop",
+      "runtime_name": "lima-rancher-desktop",
+      "runtime_os": "Alpine Linux v3.23",
+      "context": "rancher-desktop"
+    }
+  }
+}

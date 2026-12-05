@@ -1,0 +1,12 @@
+| | prompt characters per task | tokens per task | cost per task, $ | tokens per task, the API's count | cost per task by that count, $ | model turns per task | model time per task, s | queries per task, p50 / p95 |
+|---|---|---|---|---|---|---|---|---|
+| tool surface | 12,849 | 3,461 | 0.007 | 3,461 | 0.007 | 3.98 | 8.6 | 3 / 3 |
+| query surface, the chapter's description | 29,373 | 7,590 | 0.015 | — | — | 3.92 | 10.5 | 3 / 4 |
+| query surface, the engine's description | 48,536 | 13,032 | 0.026 | — | — | 3.96 | 10.7 | 3 / 4 |
+| query surface, the engine's description without its explanation lines | 33,106 | 9,683 | 0.019 | 9,683 | 0.019 | 3.94 | 8.7 | 3 / 4 |
+| the chapter's description minus the tool surface | +16,524 [+16,316, +16,712], real | +4,129 [+4,073, +4,179], real | +0.008 [+0.008, +0.008], real | — | — | -0.06 [-0.08, -0.03], real | +1.8 [+1.7, +2.0], real | -0.01 [-0.04, +0.02], inside the noise (mean) |
+| the engine's description minus the chapter's | +19,163 [+18,916, +19,414], real | +5,442 [+5,376, +5,509], real | +0.011 [+0.011, +0.011], real | — | — | +0.04 [+0.02, +0.06], real | +0.2 [-0.0, +0.4], inside the noise | +0.08 [+0.05, +0.11], real (mean) |
+| the engine's description without its explanation lines minus with them | -15,430 [-15,673, -15,207], real | -3,349 [-3,417, -3,287], real | -0.007 [-0.007, -0.007], real | — | — | -0.02 [-0.04, +0.00], inside the noise | -2.0 [-2.2, -1.8], real | -0.01 [-0.04, +0.02], inside the noise (mean) |
+
+n = 872. One pass of the model per row, a record. Differences question by question, with a bootstrap interval. Prompt characters are summed over a task's model turns as the log records them (a turn asked again after an empty reply counted once); tokens are each prompt's count under the o200k_base encoding plus the request's 46-token wrapping, summed the same way, and cost is tokens x $2 per million input tokens, replies not priced. Model time is the provider's, as the loop timed it. Queries per task: p50 / p95 as each run's summary block (`eval_trajectory.py --block summary`) gives them; their differences are taken here, question by question. Where a log carries the provider's own count of each request (`usage`, recorded by the loop from 2026-11-22 on), its prompt tokens per task and their cost at the same price stand beside the count — the two agree on every request of every such row; a log without it shows a dash.
+

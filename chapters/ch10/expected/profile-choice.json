@@ -1,0 +1,137 @@
+{
+  "build": "esci-us-hard-book-s42-kdd-v4",
+  "split": "test",
+  "inputs": [
+    {
+      "path": "chapters/ch10/expected/trajectories/llm-tools-alternative-k3.jsonl",
+      "bytes": 2072982,
+      "sha256": "9c561cfcd076e6346a9e34059822dc9a8569d74aca582a30c90c895aa486d616"
+    },
+    {
+      "path": "chapters/ch10/expected/trajectories/llm-query-alternative-k3.jsonl",
+      "bytes": 3503618,
+      "sha256": "40806a711f5bd01cb0f55da4bccd1d58d03d09c9a3c2b4ffb16764dc832aa4a3"
+    },
+    {
+      "path": "chapters/ch10/expected/trajectories/llm-tools-alternative-k20.jsonl",
+      "bytes": 2278637,
+      "sha256": "002a05f3bfebe54c6b0b95c5ade34e015ed9c3c5067195b58c358f2af3137098"
+    },
+    {
+      "path": "chapters/ch10/expected/trajectories/llm-query-alternative-k20.jsonl",
+      "bytes": 3800963,
+      "sha256": "53d464f9bd719d7d4ce755eed85f6792a3ebf333a9bab6fa5e50c2d55a33090a"
+    },
+    {
+      "path": "chapters/ch10/expected/trajectories/llm-query-alternative-k3-allprofiles.jsonl",
+      "bytes": 3005092,
+      "sha256": "b4d9ad7b0c66ac9b3da7ec100386fcd7f6cc7e6adacb805c632f1c6b29b6ab4e"
+    }
+  ],
+  "common_questions": false,
+  "default_profile": "hybrid_rrf",
+  "logs": [
+    {
+      "name": "llm-tools-alternative-k3",
+      "path": "chapters/ch10/expected/trajectories/llm-tools-alternative-k3.jsonl",
+      "surface": "tools",
+      "k": 3,
+      "model": "gpt-6-sol",
+      "build": "esci-us-hard-book-s42-kdd-v4",
+      "skill": null,
+      "questions": 872,
+      "statements": 1678,
+      "grouping_calls": 0,
+      "counts": {
+        "no profile named": 1605,
+        "semantic": 55,
+        "bm25_tuned": 18
+      }
+    },
+    {
+      "name": "llm-query-alternative-k3",
+      "path": "chapters/ch10/expected/trajectories/llm-query-alternative-k3.jsonl",
+      "surface": "query",
+      "k": 3,
+      "model": "gpt-6-sol",
+      "build": "esci-us-hard-book-s42-kdd-v4",
+      "skill": {
+        "source": "chapters/ch10/expected/skill.md",
+        "chars": 3809,
+        "sha256": "fd326a68c734a9048d6422ac624001b4824eff0821c9d7371a1b896ec5ac4590"
+      },
+      "questions": 872,
+      "statements": 1591,
+      "grouping_calls": 0,
+      "counts": {
+        "bm25_tuned": 600,
+        "hybrid_rrf": 936,
+        "no profile named": 50,
+        "semantic": 5
+      }
+    },
+    {
+      "name": "llm-tools-alternative-k20",
+      "path": "chapters/ch10/expected/trajectories/llm-tools-alternative-k20.jsonl",
+      "surface": "tools",
+      "k": 20,
+      "model": "gpt-6-sol",
+      "build": "esci-us-hard-book-s42-kdd-v4",
+      "skill": null,
+      "questions": 872,
+      "statements": 1654,
+      "grouping_calls": 0,
+      "counts": {
+        "no profile named": 1473,
+        "bm25_tuned": 121,
+        "semantic": 60
+      }
+    },
+    {
+      "name": "llm-query-alternative-k20",
+      "path": "chapters/ch10/expected/trajectories/llm-query-alternative-k20.jsonl",
+      "surface": "query",
+      "k": 20,
+      "model": "gpt-6-sol",
+      "build": "esci-us-hard-book-s42-kdd-v4",
+      "skill": {
+        "source": "chapters/ch10/expected/skill.md",
+        "chars": 3809,
+        "sha256": "fd326a68c734a9048d6422ac624001b4824eff0821c9d7371a1b896ec5ac4590"
+      },
+      "questions": 872,
+      "statements": 1647,
+      "grouping_calls": 0,
+      "counts": {
+        "bm25_tuned": 645,
+        "hybrid_rrf": 958,
+        "no profile named": 40,
+        "semantic": 4
+      }
+    },
+    {
+      "name": "llm-query-alternative-k3-allprofiles",
+      "path": "chapters/ch10/expected/trajectories/llm-query-alternative-k3-allprofiles.jsonl",
+      "surface": "query",
+      "k": 3,
+      "model": "gpt-6-sol",
+      "build": "esci-us-hard-book-s42-kdd-v4",
+      "skill": {
+        "source": "chapters/ch10/expected/skill.md",
+        "chars": 5998,
+        "sha256": "d043bffef4335fb1f68451c2bb83f9e9e3452da507073bfb728f99abed07f5c1"
+      },
+      "questions": 872,
+      "statements": 1766,
+      "grouping_calls": 0,
+      "counts": {
+        "bm25_title": 280,
+        "bm25_weighted": 310,
+        "hybrid_rrf": 71,
+        "no profile named": 992,
+        "semantic": 14,
+        "bm25_all": 99
+      }
+    }
+  ]
+}
