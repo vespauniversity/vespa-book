@@ -14,14 +14,13 @@ procedure, so it lives here once rather than twice.
 """
 from __future__ import annotations
 
-import statistics
 import sys
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared" / "tools"))
 
-from evaluate import add_reranker_inputs, build_request  # noqa: E402
+from evaluate import add_reranker_inputs, build_request, merge_observed, observe  # noqa: E402
 import metrics                      # noqa: E402
 from query import Vespa             # noqa: E402
 
@@ -89,9 +88,11 @@ def one_pass(app: Vespa, ids: list[str], queries: dict[str, str],
             query_prefix: str | None, out, label: str,
             progress_every: int = 100, profile: str = PROFILE,
             extra_params: dict[str, str] | None = None,
+            observed: dict | None = None,
             ) -> tuple[dict[str, list[str]], list[float], list[float]]:
     """One sweep of the query set under `profile` (default `phased`) at fixed
-    rerank counts.
+    rerank counts. `observed`, when given, collects each response's
+    `totalCount` and degraded flag (`evaluate.observe`).
 
     `extra_params` (e.g. `input.query(w_sim)=0.05`, a `weight_sweep.py`
     reading) are merged in after the two rerank-count knobs, so a caller can
@@ -112,6 +113,7 @@ def one_pass(app: Vespa, ids: list[str], queries: dict[str, str],
         if r.vespa_ms is not None:
             vespa_ms.append(r.vespa_ms)
         results[qid] = [h.fields.get("id", "") for h in r.hits]
+        observe(observed, qid, r)
         if progress_every and n % progress_every == 0:
             print(f"  {label} {n}/{len(ids)} queries", file=out, flush=True)
     return results, client_ms, vespa_ms
@@ -121,6 +123,7 @@ def run(app: Vespa, queries: dict[str, str], *, hits: int,
         second_count: int, global_count: int, query_prefix: str | None = None,
         out=None, passes: int = 3, label_prefix: str = "",
         profile: str = PROFILE, extra_params: dict[str, str] | None = None,
+        observed: dict | None = None,
         ) -> tuple[dict[str, list[str]], list[list[float]], list[float]]:
     """Warm through the whole query set once (discarded), then measure it
     `passes` times - `evaluate.py`'s `run()` shape, reused here rather than
@@ -137,6 +140,10 @@ def run(app: Vespa, queries: dict[str, str], *, hits: int,
     reason: a rank profile and a corpus do not change between two requests a
     few milliseconds apart, so a disagreeing pass is a moving index, not a
     second measurement.
+
+    `observed`, when given, is filled as `evaluate.run` fills it:
+    `total_count` from the first measured pass, `degraded_queries` over
+    every pass, the warm one included.
     """
     out = out or sys.stderr
     if passes < 1:
@@ -148,7 +155,15 @@ def run(app: Vespa, queries: dict[str, str], *, hits: int,
     print(f"  {label_prefix}warming through all {len(ids)} queries once "
           f"(second={second_count}, global={global_count}); discarded",
           file=out, flush=True)
-    one_pass(app, ids, queries, label=f"{label_prefix}warming", **common)
+    per_pass_observed: list[dict] = []
+
+    def watch() -> dict:
+        if observed is None:
+            return {}
+        per_pass_observed.append({})
+        return {"observed": per_pass_observed[-1]}
+
+    one_pass(app, ids, queries, label=f"{label_prefix}warming", **common, **watch())
 
     first_results: dict[str, list[str]] | None = None
     client_ms_per_pass: list[list[float]] = []
@@ -157,7 +172,7 @@ def run(app: Vespa, queries: dict[str, str], *, hits: int,
         label = (f"{label_prefix}measuring" if passes == 1
                  else f"{label_prefix}measuring pass {p}/{passes}")
         results, client_ms, pass_vespa_ms = one_pass(app, ids, queries, label=label,
-                                                     **common)
+                                                     **common, **watch())
         if first_results is None:
             first_results = results
         else:
@@ -169,38 +184,12 @@ def run(app: Vespa, queries: dict[str, str], *, hits: int,
                         f"measurement error, not data")
         client_ms_per_pass.append(client_ms)
         vespa_ms.extend(pass_vespa_ms)
+    if observed is not None:
+        merge_observed(observed, per_pass_observed)
     return first_results, client_ms_per_pass, vespa_ms
 
 
-def latency_stats(client_ms_per_pass: list[list[float]]) -> dict:
-    """p50 / p95 (always) and p99 (only if the 3-pass jitter clears the 30%
-    cutoff), each the median of that stat over every measured pass's own
-    reading - `evaluate.py`'s convention, not a distribution pooled from every
-    request in every pass.
-
-    Jitter is `max(p99 over passes) / min(p99 over passes) - 1`. Below the
-    cutoff, the median p99 is reported with its jitter alongside; at or above
-    it, `p99` is `None` and `p99_reason` says why - a cell a block renders as
-    `—` rather than a number the report cannot back up.
-    """
-    per_pass = [metrics.percentiles(cm) for cm in client_ms_per_pass]
-    out: dict = {}
-    for stat in ("p50", "p95"):
-        values = [p[stat] for p in per_pass if stat in p]
-        if values:
-            out[stat] = round(statistics.median(values), 2)
-    p99_values = [p["p99"] for p in per_pass if "p99" in p]
-    if len(p99_values) < 2 or min(p99_values) <= 0:
-        out["p99"] = None
-        out["p99_jitter"] = None
-        out["p99_reason"] = "fewer than two measured passes with a positive p99"
-        return out
-    jitter = round(max(p99_values) / min(p99_values) - 1, 3)
-    out["p99_jitter"] = jitter
-    if jitter <= 0.30:
-        out["p99"] = round(statistics.median(p99_values), 2)
-        out["p99_reason"] = None
-    else:
-        out["p99"] = None
-        out["p99_reason"] = (f"3-pass jitter {jitter:.0%} exceeds the 30% cutoff")
-    return out
+# The p99 rule (p99 only when the per-pass p99s agree within 30%) lives in
+# `shared/tools/metrics.py` since `compare.py --block latency-tail` prints
+# p99 by the same rule; imported, not copied.
+latency_stats = metrics.latency_stats

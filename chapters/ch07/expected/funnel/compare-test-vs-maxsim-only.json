@@ -4,8 +4,8 @@
   "build": "esci-us-hard-book-s42-kdd-v4",
   "deployed_embedders": "embedder=BAAI/bge-small-en-v1.5@5c38ec7c, colbert=colbert-ir/colbertv2.0@c1e84128",
   "host": {
-    "captured_at": "2026-11-09T02:59:08Z",
-    "os": "Darwin 24.6.0",
+    "captured_at": "2026-12-02T21:42:30Z",
+    "os": "Darwin 27.2.0",
     "arch": "arm64",
     "cpu": "Apple M4 Pro",
     "cpu_count": 14,
@@ -56,19 +56,19 @@
       "queries": 1050,
       "skipped_no_relevant": 0,
       "recall": {
-        "@10": 0.3523,
-        "@100": 0.7054
+        "@10": 0.3522,
+        "@100": 0.7055
       },
-      "mrr": 0.7912,
+      "mrr": 0.7907,
       "ndcg": {
-        "@10": 0.4932
+        "@10": 0.4929
       },
       "latency_ms": {
-        "mean": 325.58,
-        "p50": 324.42,
-        "p95": 338.03,
-        "p99": 348.96,
-        "max": 377.52
+        "mean": 318.22,
+        "p50": 317.89,
+        "p95": 325.51,
+        "p99": 335.3,
+        "max": 344.01
       },
       "latency_conditions": {
         "warm": true,
@@ -76,9 +76,14 @@
         "note": "Warm readings. The whole query set was run once and discarded before any pass was measured, so they describe a container whose index has already been touched. A cold container answers its first queries more slowly; this book does not measure by how much, or for how long.",
         "passes": 3,
         "per_pass_p50_ms": [
-          322.75,
-          324.42,
-          324.46
+          317.89,
+          318.74,
+          317.51
+        ],
+        "per_pass_p99_ms": [
+          334.89,
+          335.79,
+          335.3
         ]
       }
     },
@@ -86,19 +91,19 @@
       "queries": 1050,
       "skipped_no_relevant": 0,
       "recall": {
-        "@10": 0.3523,
-        "@100": 0.7054
+        "@10": 0.3522,
+        "@100": 0.7055
       },
       "mrr": 0.7991,
       "ndcg": {
-        "@10": 0.4994
+        "@10": 0.4993
       },
       "latency_ms": {
-        "mean": 952.21,
-        "p50": 949.75,
-        "p95": 973.9,
-        "p99": 987.41,
-        "max": 1042.63
+        "mean": 940.05,
+        "p50": 939.22,
+        "p95": 951.4,
+        "p99": 965.6,
+        "max": 1004.91
       },
       "latency_conditions": {
         "warm": true,
@@ -106,41 +111,46 @@
         "note": "Warm readings. The whole query set was run once and discarded before any pass was measured, so they describe a container whose index has already been touched. A cold container answers its first queries more slowly; this book does not measure by how much, or for how long.",
         "passes": 3,
         "per_pass_p50_ms": [
-          949.5,
-          949.75,
-          952.79
+          940.35,
+          937.8,
+          939.22
+        ],
+        "per_pass_p99_ms": [
+          976.38,
+          960.74,
+          965.6
         ]
       }
     }
   },
   "ndcg10_vs_baseline": {
     "phased": {
-      "delta": 0.004002415238095237,
-      "lo": -7.775714285714291e-05,
-      "hi": 0.008122471428571426,
+      "delta": 0.0038619133333333317,
+      "lo": -0.00025828000000000184,
+      "hi": 0.008006644761904762,
       "significant": false,
       "n": 1050
     },
     "phased_title": {
-      "delta": -0.002271431428571429,
-      "lo": -0.0060791428571428585,
-      "hi": 0.001664163809523809,
+      "delta": -0.0025378647619047623,
+      "lo": -0.006262643809523811,
+      "hi": 0.0014348895238095244,
       "significant": false,
       "n": 1050
     }
   },
   "recall100_vs_baseline": {
     "phased": {
-      "delta": -3.33590476190477e-05,
-      "lo": -0.00036801523809523826,
-      "hi": 0.000272938095238095,
+      "delta": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
       "significant": false,
       "n": 1050
     },
     "phased_title": {
-      "delta": -3.33590476190477e-05,
-      "lo": -0.00036801523809523826,
-      "hi": 0.000272938095238095,
+      "delta": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
       "significant": false,
       "n": 1050
     }

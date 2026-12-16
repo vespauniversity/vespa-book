@@ -1,10 +1,10 @@
-vector-only relevant products      2,158
-keyword-only relevant products     1,303
+vector-only relevant products      2,149
+keyword-only relevant products     1,301
 
 | profile | vector-only in top 10 | vector-only in top 100 | keyword-only in top 10 | keyword-only in top 100 |
 |---|---|---|---|---|
-| phased | 75 | 799 | 138 | 1,098 |
-| hybrid_linear | 112 | 799 | 80 | 1,098 |
-| hybrid_rrf | 25 | 799 | 79 | 1,098 |
-| semantic | 419 | 2,133 | 32 | 60 |
+| phased | 75 | 793 | 136 | 1,102 |
+| hybrid_linear | 111 | 793 | 78 | 1,102 |
+| hybrid_rrf | 24 | 793 | 77 | 1,102 |
+| semantic | 418 | 2,129 | 31 | 63 |
 

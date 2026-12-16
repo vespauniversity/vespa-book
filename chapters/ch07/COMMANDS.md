@@ -128,7 +128,7 @@ the engine is exact (`compare-*-global-native-vs-onnx`, +0.000 both splits).
 PATH="$PWD/.venv/bin:$PATH" CONTAINER=vespa-book-ch06k ./bootstrap.sh ch07
 (no file written under expected/; prints a state block, `chapters/ch07/review/bootstrap-continue.txt` is its transcript)
 
-# A fresh container instead: created, deployed and fed once with all three
+# A fresh container instead: created, deployed and fed with all three
 # components.
 PATH="$PWD/.venv/bin:$PATH" CONTAINER=vespa-book-ch07k ./bootstrap.sh ch07
 (no file written under expected/; `chapters/ch07/review/bootstrap-fresh.txt` is its transcript)
@@ -144,7 +144,7 @@ chapters/ch07/expected/funnel/validation-weight-sim.block.md
 
 # ColBERT second-phase count sweep at the chosen w_sim (0.002). The
 # replace-design curve has its own report and block under Extended below.
-.venv/bin/python chapters/ch07/rerank_sweep.py --split validation --phase second --param 'input.query(w_sim)=0.002' --out chapters/ch07/expected/funnel/validation-rerank-colbert.json
+.venv/bin/python chapters/ch07/rerank_sweep.py --split validation --phase second --counts 0 5 25 50 100 200 400 1000 2000 5000 --reference-count 100 --param 'input.query(w_sim)=0.002' --out chapters/ch07/expected/funnel/validation-rerank-colbert.json
 chapters/ch07/expected/funnel/validation-rerank-colbert.json
 
 .venv/bin/python chapters/ch07/rerank_sweep.py --split validation --phase second --from chapters/ch07/expected/funnel/validation-rerank-colbert.json --block rerank-sweep > chapters/ch07/expected/funnel/validation-rerank-colbert.block.md
@@ -1201,3 +1201,120 @@ decimal; two tied rows of `ltr_second` and `ltr_global` (the same shoe in black
 and in white) and two near-equal rows of `hybrid_linear` changed places, and the
 funnel's worked queries, taken on this container, now print the same `lexical`
 values as the learned ones.
+
+## 2026-12-02 counts past four hundred, the model as the first phase, the depth grid; the funnel measured again on one feed
+
+_The authors asked why the second phase reranks four hundred and not many
+more, and what scoring every candidate with the model would cost. Every
+command below ran on `vespa-book-ch07k`, this chapter's package, fed once
+(deploy only, nothing fed; `embedder=BAAI/bge-small-en-v1.5@5c38ec7c
+colbert=colbert-ir/colbertv2.0@c1e84128`), validation only, three warm
+passes, every one exit code 0, no query degraded. The figures are the
+README's._
+
+The rows measured new (2026-12-02, 11:43 to 13:10):
+
+```
+.venv/bin/python shared/tools/evaluate.py --split validation --retriever hybrid --ranking ltr_second --hits 400 --reranker-input qt=colbert --reranker-input qt_cross=tokenizer --label ltr_second-before --block headline --out chapters/ch07/expected/validation-ltr_second-before.json
+chapters/ch07/expected/validation-ltr_second-before.json
+
+.venv/bin/python shared/tools/evaluate.py --split validation --retriever hybrid --ranking phased --hits 400 --param 'ranking.rerankCount=0' --param 'ranking.globalPhase.rerankCount=0' --reranker-input qt=colbert --reranker-input qt_cross=tokenizer --label first_stage-again --block headline --out chapters/ch07/expected/validation-first_stage-again.json
+chapters/ch07/expected/validation-first_stage-again.json
+
+.venv/bin/python shared/tools/evaluate.py --split validation --retriever hybrid --ranking ltr_second_first --hits 400 --reranker-input qt=colbert --reranker-input qt_cross=tokenizer --label ltr_second_first --block headline --out chapters/ch07/expected/validation-ltr_second_first.json > chapters/ch07/expected/validation-ltr_second_first.block.md
+chapters/ch07/expected/validation-ltr_second_first.json, chapters/ch07/expected/validation-ltr_second_first.block.md
+
+.venv/bin/python chapters/ch07/rerank_sweep.py --split validation --profile ltr_second --phase second --counts 0 400 1000 2000 5000 --reference-count 400 --out chapters/ch07/expected/validation-rerank-ltr_second-past400.json
+chapters/ch07/expected/validation-rerank-ltr_second-past400.json
+
+.venv/bin/python chapters/ch07/rerank_sweep.py --split validation --profile ltr_second --phase second --from chapters/ch07/expected/validation-rerank-ltr_second-past400.json --block rerank-sweep > chapters/ch07/expected/validation-rerank-ltr_second-past400.block.md
+chapters/ch07/expected/validation-rerank-ltr_second-past400.block.md
+
+.venv/bin/python shared/tools/evaluate.py --split validation --retriever hybrid --ranking ltr_second --hits 400 --reranker-input qt=colbert --reranker-input qt_cross=tokenizer --label ltr_second-after --block headline --out chapters/ch07/expected/validation-ltr_second-after.json
+chapters/ch07/expected/validation-ltr_second-after.json
+
+.venv/bin/python shared/tools/compare.py --block comparison --baseline ltr_second chapters/ch07/expected/validation-ltr_second.json chapters/ch07/expected/validation-ltr_second_first.json > chapters/ch07/expected/compare-validation-first-vs-ltr_second.block.md
+chapters/ch07/expected/compare-validation-first-vs-ltr_second.block.md
+
+.venv/bin/python shared/tools/compare.py --block candidates chapters/ch07/expected/validation-ltr_second-before.json > chapters/ch07/expected/candidates-validation.block.md
+chapters/ch07/expected/candidates-validation.block.md
+
+.venv/bin/python shared/tools/compare.py --block latency-tail chapters/ch07/expected/validation-first_stage-again.json chapters/ch07/expected/validation-ltr_second-before.json chapters/ch07/expected/validation-ltr_second_first.json chapters/ch07/expected/validation-ltr_second-after.json > chapters/ch07/expected/latency-tail-validation.block.md
+chapters/ch07/expected/latency-tail-validation.block.md
+```
+
+| row | wall |
+|---|---|
+| `validation-ltr_second-before` | 4m 45s |
+| `validation-first_stage-again` | 5m 33s |
+| `validation-ltr_second_first` | 6m 27s |
+| `validation-rerank-ltr_second-past400` | 29m 14s |
+| `validation-ltr_second-after` | 4m 32s |
+| every block | 1 s or less each |
+
+`ltr_second-before` and `ltr_second-after` equal `validation-ltr_second.json`
+per query (ndcg@10 and recall@100, all 735), as does the sweep's 400 row.
+
+The depth grid, offline (no container; 25.5 s):
+
+```
+.venv/bin/python chapters/ch06/train_ltr.py --split train --model second --depth-grid --out chapters/ch07/expected/train-second-depth-grid.json
+chapters/ch07/expected/train-second-depth-grid.json
+
+.venv/bin/python chapters/ch06/train_ltr.py --from chapters/ch07/expected/train-second-depth-grid.json --block depth-grid > chapters/ch07/expected/train-second-depth-grid.block.md
+chapters/ch07/expected/train-second-depth-grid.block.md
+```
+
+The funnel measured again (2026-12-02, 08:04 to 21:42). The funnel's reports
+had been taken on a container whose catalogue was fed twice; the `phased`
+family and the profiles carried from chapter 5 read BM25 with the averages
+the engine computes from the index, which follow the feed, so on a container
+fed once — the reader's path — about one query in twenty ranks differently.
+Every Core command above that writes one of those reports, both splits, was
+run again verbatim on this container, in this file's order, and every
+comparison and block made from them rendered again by its own command: 22
+reports, 10 comparisons, 32 blocks. The second-phase count sweep was run
+once with its counts extended past four hundred (the Core command now names
+`--counts 0 5 25 50 100 200 400 1000 2000 5000 --reference-count 100`; the
+seven earlier counts and the reference are the tool's defaults). Not run
+again: `semantic` (it reads no BM25), the depth-100 rows and the second
+phase alone (both taken on containers fed once), the feature logs, the memory
+readings and the worked queries (already taken on this container).
+
+| row | wall |
+|---|---|
+| `validation-weight-sim` | 20m 13s |
+| `validation-rerank-colbert` (0 to 5,000) | 1h 04m 07s |
+| `{validation,test}-hybrid_linear` | 1m 20s / 1m 55s |
+| `{validation,test}-hybrid_rrf` | 1m 20s / 1m 55s |
+| `{validation,test}-bm25_tuned` | 39 s / 54 s |
+| `{validation,test}-first_stage` | 5m 34s / 7m 57s |
+| `validation-weight-sim-fine` | 16m 58s |
+| `validation-rerank-cross` | 1h 22m 27s |
+| `{validation,test}-phased` | 46m 06s / 1h 05m 50s |
+| `{validation,test}-phased_title` | 15m 44s / 22m 18s |
+| `validation-funnel-budget` | 57m 45s |
+| `{validation,test}-wider-net` | 9m 37s / 13m 26s |
+| `validation-rerank-colbert-replace` | 37m 49s |
+| `validation-weight-cross` | 2h 23m 00s |
+| `validation-rerank-cross-extended` | 3h 20m 33s |
+| every comparison and block | 1 s or less each |
+
+No verdict changed side and no table changed its order of rows. Printed
+means moved by a thousandth at most (`hybrid_rrf` validation ndcg@10 0.466 →
+0.467, `bm25_tuned` test 0.443 → 0.442; recall@100 0.691 → 0.690 on
+validation and 0.705 → 0.706 on test for every row that reads BM25), brackets
+by a thousandth at an edge, the wider-net counts by up to 19 (validation
+keyword-only in the top ten: `phased` 74 → 60, `hybrid_linear` 46 → 31,
+`hybrid_rrf` 41 → 32), and every latency row, as a re-run does.
+
+`semantic` measured again (2026-12-03, 01:16 to 01:19), on the same container,
+so every funnel row comes from a container fed once: the two Core `semantic`
+commands, both splits, run again verbatim, then the six comparisons that read
+them (`compare-{validation,test}-{evaluations,latency,vs-first-stage}`) by
+their own commands. `{validation,test}-semantic` took 1m 17s / 1m 42s, each
+comparison 2 s or less. No verdict changed side and no row moved in any
+table; the two reports' printed figures are unchanged, validation recall@100
+against the first stage reads -0.010 [-0.021, +0.001] (was -0.011 [-0.022,
++0.001]), and the latency rows moved as a re-run does (p50 / p95 23.6 / 30.1 →
+23.9 / 30.2 ms validation, 24.9 / 31.6 → 23.5 / 29.2 ms test).

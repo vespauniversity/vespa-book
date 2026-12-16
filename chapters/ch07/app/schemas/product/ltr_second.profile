@@ -48,14 +48,15 @@ rank-profile ltr_second inherits features {
         ltr_score
     }
 
-    # Every candidate the first phase let through (depth 400, this chapter's
-    # union retrieval) gets the learned score. `rerank-count` here is a
-    # per-request knob (`ranking.rerankCount`, this chapter's `phased.profile`);
-    # 400 asks for every one of them, because the whole point of M1 (M1 =
+    # The first phase's best 400 get the learned score - every hit the
+    # request returns (400), out of the candidates the union lets through
+    # (a median of 3,129 a validation query, reported as `totalCount`).
+    # `rerank-count` here is a per-request knob (`ranking.rerankCount`, this
+    # chapter's `phased.profile`); 400 because the placement rule of M1 (M1 =
     # the second-phase model, trained without `cross_logit`; M2 = the
-    # global-phase model, trained with it) - the placement rule - is that
-    # this model can afford to see every candidate, not a shrinking slice of
-    # them.
+    # global-phase model, trained with it) is that this model can afford to
+    # score every returned hit. Counts past 400 and the model as the first
+    # phase are measured in the README.
     second-phase {
         rerank-count: 400
         expression: ltr_score

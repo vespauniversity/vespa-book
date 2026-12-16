@@ -21,13 +21,27 @@ otherwise add is folded into the row (and the same the other way for
 `--phase global`).
 
     .venv/bin/python chapters/ch07/rerank_sweep.py --split validation --phase second \\
+        --counts 0 5 25 50 100 200 400 1000 2000 5000 --reference-count 100 \\
+        --param 'input.query(w_sim)=0.002' \\
         --out chapters/ch07/expected/funnel/validation-rerank-colbert.json
     .venv/bin/python chapters/ch07/rerank_sweep.py --split validation --phase global \\
+        --counts 0 5 10 --reference-count 10 \\
+        --param 'input.query(w_sim)=0.002' --param 'input.query(w_cross)=0.7' \\
         --out chapters/ch07/expected/funnel/validation-rerank-cross.json
 
-Candidate depth must be at least the largest rerank count swept, or counts
-past the depth rerank the same candidates and print identical rows - an
-artifact this script refuses to produce rather than footnote. The floor (the first `--counts` value,
+(the chapter's two Core commands, which wrote the shipped reports; the
+tool's default `--counts` and reference are in `DEFAULT_COUNTS` below)
+
+A second phase reranks at most the candidates the first phase scored - the
+union's `totalCount`, how many documents the query matched - not the
+`--hits` the request returns or the vector arm's depth. So a count above
+`--hits` is meaningful, and `--hits` stays the same for every row (raising
+it would also deepen the vector arm and weakAnd's target, and change the
+candidates themselves). Each row records the queries' `totalCount` summary
+and how many queries matched fewer documents than that row's count - for
+those, the row reranks every candidate, and a larger count changes nothing.
+A row with degraded responses (coverage below 100 %) is counted in the
+report and warned about on stderr. The floor (the first `--counts` value,
 almost always 0 - first stage alone) is measured twice, once before the sweep
 and once after, so the report
 can show the two readings agree instead of assuming a container that ran a
@@ -54,12 +68,11 @@ import builds                        # noqa: E402
 import deployed                      # noqa: E402
 import hostinfo                      # noqa: E402
 import metrics                       # noqa: E402
-from evaluate import parse_params    # noqa: E402
+from evaluate import count_summary, parse_params, warn_degraded  # noqa: E402
 from query import Vespa              # noqa: E402
 
-# The two sweeps this chapter runs, at a candidate depth of 400 (so 200 and
-# 400 do not silently rerank the same hundred candidates - the artifact the
-# refusal above encodes).
+# The two sweeps this chapter runs, each request returning 400 hits (`--hits`);
+# the counts reach 400 for the second phase and 50 for the global phase.
 DEFAULT_COUNTS = {
     "second": [0, 5, 25, 50, 100, 200, 400],
     "global": [0, 5, 10, 25, 50],
@@ -90,10 +103,13 @@ def measure_row(app: Vespa, queries: dict[str, str], judgements: dict[str, dict[
     """
     kwargs = {"second_count": count if phase == "second" else 0,
              "global_count": count if phase == "global" else 0}
+    observed: dict = {}
     results, client_ms_per_pass, _ = funnel.run(
         app, queries, hits=hits, query_prefix=query_prefix, passes=passes,
         out=out, label_prefix=label_prefix, profile=profile,
-        extra_params=extra_params, **kwargs)
+        extra_params=extra_params, observed=observed, **kwargs)
+    warn_degraded(observed, out)
+    total_counts = observed.get("total_count", {})
     per_ndcg = {q: metrics.ndcg_at_k(results[q], judgements.get(q, {}), 10)
                for q in results}
     per_recall10, per_recall100, per_rr = {}, {}, {}
@@ -110,6 +126,13 @@ def measure_row(app: Vespa, queries: dict[str, str], judgements: dict[str, dict[
         "recall100": round(_fmean(per_recall100), 4),
         "mrr": round(_fmean(per_rr), 4),
         "latency_ms": funnel.latency_stats(client_ms_per_pass),
+        # The candidates each query's first phase scored (`totalCount`, first
+        # measured pass), and how many queries had fewer than this row's
+        # count - those are reranked whole at this count.
+        "total_count": count_summary(total_counts.values()),
+        "queries_total_count_below_count": sum(
+            1 for v in total_counts.values() if v is not None and v < count),
+        "degraded_queries": observed.get("degraded_queries", 0),
     }
 
 
@@ -177,9 +200,11 @@ def main() -> int:
     ap.add_argument("--counts", type=int, nargs="+", default=None,
                     help="default depends on --phase")
     ap.add_argument("--hits", type=int, default=400,
-                    help="candidate depth; must be >= the largest --counts "
-                         "value or a count past it reranks the same "
-                         "candidates as the depth and prints an identical row")
+                    help="hits each request returns, which also sets the "
+                         "vector arm's depth and weakAnd's target; the same "
+                         "for every row. A count may exceed it: a second "
+                         "phase reranks up to the candidates the first phase "
+                         "scored (totalCount), which the report records")
     ap.add_argument("--reference-count", type=int, default=None,
                     help="the count every row's second bracket is against; "
                          "default depends on --phase")
@@ -211,12 +236,6 @@ def main() -> int:
     counts = sorted(set(args.counts or DEFAULT_COUNTS[args.phase]))
     reference = (args.reference_count if args.reference_count is not None
                 else DEFAULT_REFERENCE[args.phase])
-    over = [c for c in counts if c > args.hits]
-    if over:
-        ap.error(f"--counts {over} exceed --hits {args.hits} (candidate depth); "
-                 f"a count past the depth reranks the same candidates as the "
-                 f"depth and its row would be identical to the largest count "
-                 f"that fits — raise --hits or drop these counts")
     if reference not in counts:
         ap.error(f"--reference-count {reference} is not in --counts {counts}; "
                  f"the reference bracket needs a measured row to compare "
@@ -288,6 +307,11 @@ def main() -> int:
         "floor_count": floor_count,
         "reference_count": reference,
         "extra_params": extra_params or None,
+        # The reranker inputs every request carries (`funnel.RERANKER_INPUTS`),
+        # whichever profile is swept.
+        "reranker_inputs": dict(funnel.RERANKER_INPUTS),
+        "degraded_queries": sum(r["degraded_queries"] for r in rows)
+                            + floor_repeat_row["degraded_queries"],
         **deployed.stamp(),
         "rows": rows,
         "floor_repeat": {
