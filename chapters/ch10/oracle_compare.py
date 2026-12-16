@@ -9,9 +9,9 @@ The difference is taken question by question and given with a bootstrap
 interval and the words "real" or "inside the noise". Five questions cannot show
 a real difference; that is what the interval will say.
 
-Both logs may come from either surface of `agent_loop.py` (the tools or the
-query language), but from the same one: a gap between surfaces is a different
-comparison from the gap between retrieved and supplied evidence.
+Both logs must come from the same planner (the log's `surface`: `query` for
+the model, `tools` for the rules planner): a gap between planners is a
+different comparison from the gap between retrieved and supplied evidence.
 
 `--subset hardneg` (block `compare-hardneg`) takes the same difference over the
 questions whose pool holds at least one product labelled irrelevant, where a

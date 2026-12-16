@@ -1,0 +1,11 @@
+== 2026-11-22 22:34:18 start llm-query-vespa-plain-alternative-k3
+== 2026-11-22 23:49:00 end llm-query-vespa-plain-alternative-k3 exit 0 lines      872
+   error lines: 0
+wrote chapters/ch10/expected/trajectories/llm-query-vespa-plain-alternative-k3.jsonl: 872 lines, 24,603,955 -> 3,286,285 bytes (20,692,011 prompt characters replaced by length and hash)
+== 2026-11-22 23:49:00 lean llm-query-vespa-plain-alternative-k3 done
+== 2026-11-22 23:49:00 start llm-query-vespa-plain-brands-k3
+== 2026-11-23 01:56:56 end llm-query-vespa-plain-brands-k3 exit 0 lines      872
+   error lines: 0
+wrote chapters/ch10/expected/trajectories/llm-query-vespa-plain-brands-k3.jsonl: 872 lines, 34,439,208 -> 4,546,184 bytes (28,868,176 prompt characters replaced by length and hash)
+== 2026-11-23 01:56:56 lean llm-query-vespa-plain-brands-k3 done
+== 2026-11-23 01:56:56 B arm done

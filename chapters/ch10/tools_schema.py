@@ -1,4 +1,4 @@
-"""The tools an agent programs against: four tools and their reasons.
+"""The search functions an agent loop calls, and the reasons they give back.
 
 A person who gets zero results rewords the query. An agent needs to be told
 *why* there were none, because the fix differs:
@@ -27,17 +27,16 @@ Filtered results are never returned. The whole point of the boundary is that
 an agent repeats what it is given; the status says something was hidden, and
 that is all it learns.
 
-Four tools, a few words each, so a model can be handed the list as text:
+Four functions:
 
     search(query, where, ranking, hits, params, tenant, pool)
     lookup(product_id)
     group(query, where, field, max_groups, ranking, hits, tenant, pool)
     query(yql, ranking, hits, params, tenant, pool)
 
-The first three are a translation layer: the agent fills in words and a
-condition, the tool writes the statement. `query` is the other way of
-working: the agent writes the whole statement itself, and the tool only
-*wraps* it - the statement's `where` is put in parentheses and the pool and
+`search` and `group` write the statement from words and a condition; the
+chapter's rules planner calls them. `query` takes a whole statement the agent
+wrote itself, and only *wraps* it - the statement's `where` is put in parentheses and the pool and
 the seller boundary are ANDed onto it, so nothing a well-formed statement says
 can argue either away. A `where` whose parentheses do not balance outside its
 quoted strings could close the wrap's parenthesis itself, so it is refused as
@@ -45,13 +44,15 @@ quoted strings could close the wrap's parenthesis itself, so it is refused as
 A grouping tail (`| all(group(...) ...)`) is split off before the
 wrap and put back after it. `query` returns the same record as `search`
 (status, hits with id / title / brand, groups when the statement grouped), so
-a log from either way of working is scored alike. Under `query`, `malformed`
+a log from either planner is scored alike. Under `query`, `malformed`
 is no longer theoretical: a statement the engine refuses comes back with the
 engine's message, and so does one with no `where` or one that is not a
 `select ... from product` at all. `over_constrained` is found by re-running
 with the agent's whole `where` replaced by the pool-and-tenant skeleton.
 
-`TOOLS` is that list in the JSON-schema shape most tool-calling APIs take.
+`TOOLS` holds the two a model is offered, `query` and `lookup`, in the
+JSON-schema shape most tool-calling APIs take, a few words each so a model
+can be handed the list as text.
 """
 from __future__ import annotations
 
@@ -410,13 +411,14 @@ def parse_statement(yql: str) -> tuple[dict | None, str]:
     return {**m.groupdict(), "tail": tail}, ""
 
 
-def query(client: Vespa, yql: str, ranking: str = "hybrid_rrf", hits: int = 10,
+def query(client: Vespa, yql: str, ranking: str | None = None, hits: int = 10,
           params: dict | None = None,
           tenant: list[str] | str | None = None,
           pool: list[str] | None = None) -> dict:
     """Run a whole YQL statement the agent wrote. The pool and the seller
     boundary are ANDed onto its `where` here, never by the agent; `ranking`
-    picks the rank profile; `params` carries the request parameters the
+    picks the rank profile, and None sends none, so the application's default
+    query profile decides, as a request written by hand would; `params` carries the request parameters the
     statement needs (`query` for userQuery(), `input.query(q)` for a
     nearestNeighbor); `hits` is fixed by the caller.
     """
@@ -484,54 +486,19 @@ def query(client: Vespa, yql: str, ranking: str = "hybrid_rrf", hits: int = 10,
 
 
 TOOLS: list[dict] = [
-    {"name": "search",
-     "description": "Find products by a text query, among the candidate "
-                    "products set for this question. Returns up to `hits` "
-                    "products (id, title, brand) and a status: ok, empty "
-                    "(nothing matched), over_constrained (`where` removed "
-                    "everything; retry without it or loosen it), filtered "
-                    "(the seller boundary removed everything), malformed "
-                    "(the request was rejected; fix it).",
-     "parameters": {
-         "type": "object",
-         "properties": {
-             "query": {"type": "string", "description": "words to search for"},
-             "where": {"type": "string",
-                       "description": "optional condition, e.g. "
-                                      "!(brand contains \"sony\")"},
-             "ranking": {"type": "string",
-                         "description": "rank profile: hybrid_rrf (default), "
-                                        "bm25_tuned, semantic"},
-             "hits": {"type": "integer", "description": "how many results"}},
-         "required": ["query"]}},
     {"name": "lookup",
-     "description": "Fetch one product by its id: title, brand, color.",
+     "description": "Fetch one product by its id.",
      "parameters": {
          "type": "object",
          "properties": {"product_id": {"type": "string"}},
          "required": ["product_id"]}},
-    {"name": "group",
-     "description": "Count the products matching a query by a field, e.g. "
-                    "how many per brand, among the candidate products set "
-                    "for this question. One request instead of reading "
-                    "every result. Same statuses as search.",
-     "parameters": {
-         "type": "object",
-         "properties": {
-             "query": {"type": "string"},
-             "where": {"type": "string",
-                       "description": "optional condition, as in search"},
-             "field": {"type": "string", "description": "default brand"},
-             "max_groups": {"type": "integer"}},
-         "required": ["query"]}},
     {"name": "query",
-     "description": "Run one whole YQL statement you write: `select id, title, "
-                    "brand from product where ...`, with `| all(group(...) ...)` "
-                    "at the end when you want counts. The candidate products set "
-                    "for this question and the seller boundary are ANDed onto your "
-                    "where for you: never write them. Returns up to `hits` "
-                    "products (the fields you selected, among id, title, brand), "
-                    "the groups when the statement grouped, and a status: ok, "
+     "description": "Run one whole YQL statement you write, `select ... from "
+                    "product where ...`. The candidate products set for this "
+                    "question and the seller boundary are ANDed onto your where "
+                    "for you: never write them. Returns up to `hits` products "
+                    "with their id, title and brand, any groups the statement "
+                    "asked for, and a status: ok, "
                     "empty (nothing matched), over_constrained (your where matched "
                     "none of the candidates; loosen it), filtered (the seller "
                     "boundary removed everything), malformed (the engine refused "
@@ -541,13 +508,11 @@ TOOLS: list[dict] = [
          "properties": {
              "yql": {"type": "string", "description": "the whole statement"},
              "ranking": {"type": "string",
-                         "description": "rank profile by name (default hybrid_rrf)"},
+                         "description": "a rank profile of the schema, by name (optional)"},
              "hits": {"type": "integer", "description": "how many results"},
              "params": {"type": "object",
-                        "description": "the request parameters the statement "
-                                       "needs, e.g. {\"query\": \"...\"} for "
-                                       "userQuery(), {\"input.query(q)\": "
-                                       "\"embed(embedder, \\\"...\\\")\"} for "
-                                       "nearestNeighbor(title_embedding, q)"}},
+                        "description": "other Vespa query API request parameters "
+                                       "the statement needs, as name -> value "
+                                       "(optional)"}},
          "required": ["yql"]}},
 ]

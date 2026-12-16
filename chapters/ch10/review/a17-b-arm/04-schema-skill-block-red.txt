@@ -1,0 +1,5 @@
+E       AssertionError: assert '# Catalogue:...s required.\n' == '# Catalogue:...s required.\n'
+E         
+E         Skipping 296 identical leading characters in diff, use -v to show
+E         - ; read by no profile
+E         + ; read by base; not for queries

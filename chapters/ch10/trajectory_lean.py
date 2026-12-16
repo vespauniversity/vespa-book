@@ -28,8 +28,8 @@ eight runs can be run after only some of them.
 
 Usage:
     python chapters/ch10/trajectory_lean.py \\
-        builds/<build>/trajectories/llm-tools-alternative-k3.jsonl \\
-        --out chapters/ch10/expected/trajectories/llm-tools-alternative-k3.jsonl
+        builds/<build>/trajectories/llm-query-vespa-alternative-k3.jsonl \\
+        --out chapters/ch10/expected/trajectories/llm-query-vespa-alternative-k3.jsonl
 """
 from __future__ import annotations
 

@@ -1,15 +1,17 @@
-"""A small agent loop over the search tools, with two interchangeable planners.
+"""A small agent loop over the search engine, with two interchangeable planners.
 
 The loop is the same whoever decides what to do next:
 
     planner.next_action(question, evidence) -> an action
-    the loop runs the action (a search, a lookup, a grouping) and appends what
-    came back to the evidence
+    the loop runs the action (a search, a statement, a lookup, a grouping) and
+    appends what came back to the evidence
     ... until the planner gives an answer or runs out of steps
 
 Two planners:
 
-    rules   A fixed recipe. The first hop searches for the anchor product by its
+    rules   A fixed recipe, written against the search functions of
+            `tools_schema` (search, lookup, group), never shown to a model.
+            The first hop searches for the anchor product by its
             title and reads the brand off the top hit; the second hop searches (or
             groups) for the product's category words with that brand
             excluded; the answer is the top result. Deterministic, so a run
@@ -17,8 +19,11 @@ Two planners:
             returns is whatever the search ranks first - so it measures the
             retrieval, not a consumer's judgement.
     llm     A language model (`MODEL`, or `--model`), called directly through
-            the provider's chat-completions API, one request per turn. It is
-            shown the tools, the evidence so far and the question, and replies
+            the provider's chat-completions API, one request per turn. It
+            writes the engine's query language itself: it is shown the
+            `query` and `lookup` tools, the application's own description of
+            its schema (`--skill`: the engine's page as saved, or `none`),
+            the evidence so far and the question, and replies
             with one JSON action; the API's structured output guides the reply
             toward the action's shape (`ACTION_SCHEMA`). It can be misled by what
             it is shown, so it is the planner whose failures say something
@@ -26,17 +31,10 @@ Two planners:
             temperature, so none is sent and a run is one record, not
             something to average.
 
-Two surfaces for the model planner (`--surface`):
-
-    tools   The three callables of `tools_schema` (search, lookup, group): the
-            model fills in words and a condition, the tool writes the query.
-    query   The model writes the engine's query language itself. It is shown
-            a description of the catalogue generated from the deployed schema
-            (`schema_skill.py`, or a saved copy given with `--skill`), and the
-            `query` and `lookup` tools only; every statement it writes goes
-            through the wrap that ANDs the question's pool and the user's
-            seller boundary onto its `where`. The rules planner has no query
-            surface: its recipe is written against the tools.
+Every statement the model writes goes through the wrap that ANDs the
+question's pool and the user's seller boundary onto its `where`. Each log
+line records `surface`: `query` for the model planner (the statement is the
+model's), `tools` for the rules planner (the functions write the query).
 
 `--oracle` hands the planner the anchor's brand and category words up front
 instead of making it find them. Comparing a run with and without it separates
@@ -116,9 +114,7 @@ Usage:
         --shape alternative --k 3 --limit 5 --out rules.jsonl
     set -a; source .env; set +a
     python chapters/ch10/agent_loop.py --split test --planner llm \\
-        --shape alternative --k 3 --limit 5 --out llm.jsonl
-    python chapters/ch10/agent_loop.py --split test --planner llm \\
-        --surface query --skill chapters/ch10/expected/skill.md \\
+        --skill chapters/ch10/expected/skill-vespa.md \\
         --shape alternative --k 3 --limit 5 --out llm-query.jsonl
     python chapters/ch10/agent_loop.py --split test --from llm.jsonl \\
         --block trajectory
@@ -145,11 +141,11 @@ import builds       # noqa: E402
 import deployed     # noqa: E402
 from query import Vespa   # noqa: E402
 
-import schema_skill   # noqa: E402
 import tools_schema   # noqa: E402
 
-APP_DIR = Path(__file__).resolve().parent / "app"
 SHAPES = ("alternative", "brands")
+# What each planner may call: the rules planner the search functions, the
+# model the `query` and `lookup` tools (the log's `surface`).
 SURFACES = {"tools": ("search", "lookup", "group"), "query": ("query", "lookup")}
 MAX_STEPS = 4
 CATEGORY_WORDS = 4
@@ -180,27 +176,11 @@ ACTION_SCHEMA = {
     "required": ["tool"],
 }
 
-SYSTEM_TEXT = """\
-You answer product-search questions by calling tools over a catalogue. You
-cannot see the catalogue except through the tools.
-
-Each turn, reply with ONE JSON object and nothing else:
-  {"tool": "<search|lookup|group>", "args": {...}}   to call a tool, or
-  {"tool": "final", "final_answer": "<answer>"}      when you can answer.
-
-Tools:
-{tools}
-
-The condition `where` uses this form to exclude a brand:
-  !(brand contains "the brand")
-Searches and groupings look only at a set of candidate products chosen for
-this question; you do not see the set.
-Every result you have seen so far is in the evidence. Answer only from it."""
-
 SYSTEM_TEXT_QUERY = """\
 You answer product-search questions by writing statements in the search
 engine's own query language (YQL) against a catalogue, through the tools
-below. You cannot see the catalogue except through them.
+below. You cannot see the catalogue except through them. The catalogue is a
+Vespa application; its products are documents of the schema `product`.
 
 Each turn, reply with ONE JSON object and nothing else:
   {"tool": "<query|lookup>", "args": {...}}   to call a tool, or
@@ -209,17 +189,23 @@ Each turn, reply with ONE JSON object and nothing else:
 Tools:
 {tools}
 
-The catalogue, as deployed:
-{skill}
-
-To exclude a brand in a where clause:
-  !(brand contains "the brand")
-Every statement looks only at a set of candidate products chosen for this
+{skill}Every statement looks only at a set of candidate products chosen for this
 question; that condition is added to your where for you, and you do not see
 the set. Do not write it.
 Every result you have seen so far is in the evidence. Answer only from it."""
 
-# Added to either system text when the evidence opens with the oracle's
+def query_system_text(skill: str) -> str:
+    """The query surface's system text with the description in it. The loop's
+    own text says nothing about the schema but its name, the same for every
+    description (as in the schema-skill experiment): what fields,
+    profiles, vectors and grouping there are comes from the description
+    alone, and with `--skill none` (an empty description) from nothing."""
+    block = ("The application's own description of its schema:\n"
+             + skill.rstrip() + "\n\n") if skill.strip() else ""
+    return SYSTEM_TEXT_QUERY.replace("{skill}", block)
+
+
+# Added to the system text when the evidence opens with the oracle's
 # products (`--oracle-products`); the other runs' prompts are unchanged.
 GIVEN_PRODUCTS_TEXT = """\
 The evidence opens with "given": the products a perfect search would have
@@ -319,7 +305,7 @@ def execute(client: Vespa, action: dict, k: int, pool: list[str] | None = None,
     try:
         if tool == "query":
             return tools_schema.query(
-                client, str(args["yql"]), ranking=args.get("ranking") or "hybrid_rrf",
+                client, str(args["yql"]), ranking=args.get("ranking") or None,
                 hits=k, params=args.get("params") or None, tenant=tenant, pool=pool)
         if tool == "search":
             return tools_schema.search(
@@ -393,15 +379,16 @@ class LlmPlanner:
 
     def __init__(self, shape: str, k: int, url: str, model: str,
                  max_steps: int = MAX_STEPS, max_tokens: int = MAX_TOKENS,
-                 surface: str = "tools", skill: str | None = None):
+                 skill: str | None = None):
         self.shape, self.k = shape, k
         self.url = url
         self.model = model
         self.max_steps, self.max_tokens = max_steps, max_tokens
-        self.surface = surface
-        if surface == "query" and not skill:
-            raise ValueError("the query surface needs the catalogue description")
-        self.skill = skill or ""
+        self.surface = "query"
+        if skill is None:
+            raise ValueError("the model planner needs the application's description "
+                             "(an empty one for `--skill none`)")
+        self.skill = skill
         self._key = load_api_key()
         self.session = requests.Session()
 
@@ -430,8 +417,7 @@ class LlmPlanner:
         left = self.max_steps - used
         must = (" This is your last turn: reply with the final answer now."
                 if left <= 1 else "")
-        system = (SYSTEM_TEXT_QUERY.replace("{skill}", self.skill.rstrip())
-                  if self.surface == "query" else SYSTEM_TEXT)
+        system = query_system_text(self.skill)
         if any("products" in e.get("given", {}) for e in evidence):
             system += "\n" + GIVEN_PRODUCTS_TEXT
         return (system.replace("{tools}", self.render_tools())
@@ -883,15 +869,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--questions", type=Path, default=None,
                     help="question file (default: <build>/multihop_<split>.jsonl)")
     ap.add_argument("--planner", choices=("rules", "llm"), default="rules")
-    ap.add_argument("--surface", choices=sorted(SURFACES), default="tools",
-                    help="what the model planner is shown: the tools, or the "
-                         "generated catalogue description and the `query` tool")
     ap.add_argument("--skill", type=Path, default=None,
-                    help="a saved catalogue description to show (query "
-                         "surface only); the chapter's runs give "
-                         "chapters/ch10/expected/skill.md. Without it the "
-                         "description is generated from app/ with every rank "
-                         "profile listed and no note")
+                    help="the llm planner's description of the application, a "
+                         "saved file - the chapter's runs give the engine's own "
+                         "page, chapters/ch10/expected/skill-vespa.md - or `none` "
+                         "for no description: the schema's name only, which the "
+                         "loop's text gives. Required with --planner llm")
     ap.add_argument("--model", default=MODEL,
                     help=f"the model the llm planner asks (default: {MODEL})")
     ap.add_argument("--shape", choices=SHAPES, default="alternative")
@@ -941,14 +924,17 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.k < 1 or args.limit < 1:
         raise SystemExit("--k and --limit must be at least 1")
-    if args.surface == "query" and args.planner != "llm":
-        raise SystemExit("--surface query is for the llm planner; the rules planner "
-                         "works the tools")
-    if args.skill and args.surface != "query":
-        raise SystemExit("--skill goes with --surface query")
+    if args.skill and args.planner != "llm":
+        raise SystemExit("--skill is for the llm planner; the rules planner "
+                         "is shown nothing")
+    if args.planner == "llm" and args.skill is None:
+        raise SystemExit("--planner llm needs --skill: a saved description "
+                         "(chapters/ch10/expected/skill-vespa.md) or none")
+    surface = "query" if args.planner == "llm" else "tools"
     skill: str | None = None
-    if args.surface == "query":
-        skill = args.skill.read_text() if args.skill else schema_skill.describe(APP_DIR)
+    if args.planner == "llm":
+        # `none`: the schema's name only, in the loop's own text
+        skill = "" if str(args.skill) == "none" else args.skill.read_text()
     if args.oracle_products and args.shape != "alternative":
         raise SystemExit("--oracle-products is for shape alternative: its list is "
                          "the products, not a brand table")
@@ -990,7 +976,7 @@ def main(argv: list[str] | None = None) -> int:
     model = args.model
     planner: Planner = (RulesPlanner(args.shape, args.k) if args.planner == "rules"
                         else LlmPlanner(args.shape, args.k, API_URL, model,
-                                        surface=args.surface, skill=skill))
+                                        skill=skill))
     stamp = {"date": datetime.date.today().isoformat(),
              "build": builds.meta(build)["build_id"], "split": args.split,
              "vespa": vespa_version(args.endpoint), **deployed.stamp()}
@@ -1000,13 +986,13 @@ def main(argv: list[str] | None = None) -> int:
         stamp["tenant_rule"] = tenant_rule
     if skill is not None:
         # enough to tell two runs apart and to check a saved copy is the one used
-        stamp["skill"] = {"source": str(args.skill) if args.skill else "generated from app/",
+        stamp["skill"] = {"source": str(args.skill),
                           "chars": len(skill),
                           "sha256": hashlib.sha256(skill.encode()).hexdigest()}
 
     def run_one(q: dict) -> dict:
         line = {**run_question(q, planner, client, shape=args.shape, k=args.k,
-                               oracle=args.oracle, surface=args.surface,
+                               oracle=args.oracle, surface=surface,
                                tenant=boundaries.get(q["question_id"]),
                                oracle_products=oracle_products), **stamp}
         status = "ok" if line["success"] else ("ERROR" if line["error"] else "miss")
@@ -1019,7 +1005,7 @@ def main(argv: list[str] | None = None) -> int:
     resume = args.planner == "llm"
     if resume and args.out and args.out.exists():
         check_resumable(args.out, {
-            "planner": planner.name, "surface": args.surface, "shape": args.shape,
+            "planner": planner.name, "surface": surface, "shape": args.shape,
             "k": args.k, "oracle_mode": args.oracle or args.oracle_products,
             "oracle_kind": ("facts" if args.oracle else
                             "products" if args.oracle_products else None),

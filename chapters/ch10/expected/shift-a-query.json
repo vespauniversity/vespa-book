@@ -3,7 +3,7 @@
   "split": "test",
   "deployed_embedders": "embedder=BAAI/bge-small-en-v1.5@5c38ec7c, colbert=colbert-ir/colbertv2.0@c1e84128",
   "trajectories": [
-    "chapters/ch10/expected/trajectories/llm-query-alternative-k3.jsonl"
+    "chapters/ch10/expected/trajectories/llm-query-vespa-alternative-k3.jsonl"
   ],
   "human": {
     "n": 1050,
@@ -24,27 +24,27 @@
     "vocabulary_overlap": 0.9602709750566889
   },
   "agent": {
-    "n": 1341,
+    "n": 1196,
     "chars": {
-      "mean": 65.2020879940343,
-      "p50": 63.0,
-      "p95": 108.0,
-      "p99": 138.0,
-      "max": 189.0
+      "mean": 54.45986622073578,
+      "p50": 53.0,
+      "p95": 90.0,
+      "p99": 116.0,
+      "max": 141.0
     },
     "words": {
-      "mean": 10.755406413124534,
-      "p50": 10.0,
-      "p95": 18.0,
-      "p99": 23.0,
-      "max": 37.0
+      "mean": 8.94314381270903,
+      "p50": 9.0,
+      "p95": 15.0,
+      "p99": 20.0,
+      "max": 24.0
     },
-    "vocabulary_overlap": 0.9982268116315361
+    "vocabulary_overlap": 0.9985157111097746
   },
-  "agent_wordless_statements": 250,
+  "agent_wordless_statements": 548,
   "host": {
-    "captured_at": "2026-11-17T15:43:57Z",
-    "os": "Darwin 24.6.0",
+    "captured_at": "2026-12-11T02:52:35Z",
+    "os": "Darwin 27.2.0",
     "arch": "arm64",
     "cpu": "Apple M4 Pro",
     "cpu_count": 14,

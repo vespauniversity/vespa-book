@@ -7,46 +7,46 @@
   "shape": "brands",
   "k": 3,
   "n": 872,
-  "successes": 143,
-  "success_rate": 0.16399082568807338,
-  "half_width": 0.024576109130710393,
+  "successes": 33,
+  "success_rate": 0.03784403669724771,
+  "half_width": 0.012665411199638132,
   "half_width_widest": 0.03318698761245122,
   "hit_at_k": null,
   "precision_at_k": null,
   "scored_for_hit_precision": 0,
-  "brand_recall_mean": 0.5286278277378248,
-  "brand_precision_mean": 0.9153774885475632,
-  "context_bytes_mean": 1607.4701834862385,
+  "brand_recall_mean": 0.30021235571068405,
+  "brand_precision_mean": 0.9260658153515294,
+  "context_bytes_mean": 1317.2683486238532,
   "status_counts": {
-    "malformed": 10,
-    "ok": 2465,
-    "over_constrained": 90
+    "malformed": 41,
+    "ok": 2512,
+    "over_constrained": 5
   },
   "queries_per_task": {
     "p50": 3.0,
-    "p95": 4.0
+    "p95": 3.0
   },
-  "invalid_queries_per_task": 0.011467889908256881,
-  "queries_per_task_mean": 3.044724770642202,
+  "invalid_queries_per_task": 0.047018348623853214,
+  "queries_per_task_mean": 2.9392201834862384,
   "latency_per_task_ms": {
-    "mean": 24.889105504587157,
-    "p50": 23.200000000000003,
-    "p95": 37.2,
-    "p99": 53.7,
-    "max": 109.89999999999999
+    "mean": 16.61032110091743,
+    "p50": 16.6,
+    "p95": 19.4,
+    "p99": 22.6,
+    "max": 44.5
   },
-  "latency_per_query_ms_mean": 8.203996559633019,
+  "latency_per_query_ms_mean": 5.649006116207953,
   "surface": "query",
   "model": "gpt-6-sol",
-  "date": "2026-11-22",
+  "date": "2026-12-11",
   "vespa": "8.788.13",
   "latency_conditions": {
     "warm": false,
     "note": "the step timings in the log come from one pass with no warm-up; they are not latency measurements"
   },
   "host": {
-    "captured_at": "2026-11-22T18:05:24Z",
-    "os": "Darwin 24.6.0",
+    "captured_at": "2026-12-11T02:52:22Z",
+    "os": "Darwin 27.2.0",
     "arch": "arm64",
     "cpu": "Apple M4 Pro",
     "cpu_count": 14,

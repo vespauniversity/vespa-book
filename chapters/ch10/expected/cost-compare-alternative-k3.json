@@ -4,149 +4,76 @@
   "deployed_embedders": "embedder=BAAI/bge-small-en-v1.5@5c38ec7c, colbert=colbert-ir/colbertv2.0@c1e84128",
   "vespa": "8.788.13",
   "logs": {
-    "tools": {
-      "file": "llm-tools-alternative-k3.jsonl",
+    "none": {
+      "file": "llm-query-none-alternative-k3.jsonl",
       "dates": [
-        "2026-11-23"
-      ]
-    },
-    "query": {
-      "file": "llm-query-alternative-k3.jsonl",
-      "dates": [
-        "2026-11-17"
-      ]
-    },
-    "vespa": {
-      "file": "llm-query-vespa-alternative-k3.jsonl",
-      "dates": [
-        "2026-11-18"
+        "2026-12-10"
       ]
     },
     "plain": {
       "file": "llm-query-vespa-plain-alternative-k3.jsonl",
       "dates": [
-        "2026-11-22"
+        "2026-12-10"
+      ]
+    },
+    "vespa": {
+      "file": "llm-query-vespa-alternative-k3.jsonl",
+      "dates": [
+        "2026-12-11"
       ]
     }
   },
   "rows": {
-    "tools": {
-      "label": "tool surface",
+    "none": {
+      "label": "A, no description",
       "n": 872,
-      "surface": "tools",
-      "skill": null,
+      "surface": "query",
+      "skill": {
+        "source": "none",
+        "chars": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
       "mean": {
-        "prompt_chars": 8762.727064220184,
-        "tokens": 2342.6353211009173,
-        "usd": 0.00468527064220184,
-        "turns": 2.989678899082569,
-        "llm_s": 6.51280860091742,
-        "engine_ms": 35.635435779816476,
-        "queries": 1.9988532110091743,
-        "api_tokens": 2342.6353211009173,
-        "api_usd": 0.00468527064220184
+        "success": 0.8486238532110092,
+        "invalid": 0.24197247706422018,
+        "prompt_chars": 8633.011467889908,
+        "tokens": 2267.044724770642,
+        "usd": 0.004534089449541286,
+        "turns": 3.165137614678899,
+        "llm_s": 6.012752981651382,
+        "engine_ms": 12.803669724770652,
+        "queries": 2.18348623853211,
+        "api_tokens": 2267.044724770642,
+        "api_usd": 0.004534089449541286
       },
       "api": {
-        "prompt_tokens": 2042778.0,
+        "prompt_tokens": 1976863.0,
         "counted_equals_api": true
       },
       "engine_ms": {
-        "mean": 35.63543577981651,
-        "p50": 35.2,
-        "p95": 61.5,
-        "p99": 69.69999999999999,
-        "max": 106.69999999999999
+        "mean": 12.803669724770641,
+        "p50": 13.2,
+        "p95": 19.9,
+        "p99": 22.2,
+        "max": 30.700000000000003
       },
       "queries_per_task": {
         "p50": 2.0,
         "p95": 3.0
       },
-      "queries_per_task_mean": 1.9988532110091743,
+      "queries_per_task_mean": 2.18348623853211,
+      "success_rate": 0.8486238532110092,
+      "half_width": 0.02378943728842749,
+      "invalid_queries_per_task": 0.24197247706422018,
       "totals": {
-        "prompt_chars": 7641098.0,
-        "tokens": 2042778.0,
-        "turns": 2607.0,
-        "llm_s": 5679.169099999991
-      }
-    },
-    "query": {
-      "label": "query surface, the chapter's description",
-      "n": 872,
-      "surface": "query",
-      "skill": {
-        "source": "chapters/ch10/expected/skill.md",
-        "chars": 3809,
-        "sha256": "fd326a68c734a9048d6422ac624001b4824eff0821c9d7371a1b896ec5ac4590"
-      },
-      "mean": {
-        "prompt_chars": 20196.34518348624,
-        "tokens": 5142.524082568807,
-        "usd": 0.010285048165137612,
-        "turns": 2.860091743119266,
-        "llm_s": 5.66850883027523,
-        "engine_ms": 27.5057339449541,
-        "queries": 1.9036697247706422
-      },
-      "api": null,
-      "engine_ms": {
-        "mean": 27.505733944954127,
-        "p50": 24.4,
-        "p95": 52.3,
-        "p99": 67.19999999999999,
-        "max": 262.8
-      },
-      "queries_per_task": {
-        "p50": 2.0,
-        "p95": 3.0
-      },
-      "queries_per_task_mean": 1.9036697247706422,
-      "totals": {
-        "prompt_chars": 17611213.0,
-        "tokens": 4484281.0,
-        "turns": 2494.0,
-        "llm_s": 4942.939700000001
-      }
-    },
-    "vespa": {
-      "label": "query surface, the engine's description",
-      "n": 872,
-      "surface": "query",
-      "skill": {
-        "source": "chapters/ch10/expected/skill-vespa.md",
-        "chars": 8533,
-        "sha256": "418903ce6f5fec2b1ae76eee6431e3cb78dd0acde743798a950ec2bbd18a690a"
-      },
-      "mean": {
-        "prompt_chars": 34989.45412844037,
-        "tokens": 9342.170871559632,
-        "usd": 0.01868434174311927,
-        "turns": 2.985091743119266,
-        "llm_s": 6.128730733944949,
-        "engine_ms": 22.713761467889935,
-        "queries": 2.0607798165137616
-      },
-      "api": null,
-      "engine_ms": {
-        "mean": 22.71376146788991,
-        "p50": 21.0,
-        "p95": 45.6,
-        "p99": 57.5,
-        "max": 100.30000000000001
-      },
-      "queries_per_task": {
-        "p50": 2.0,
-        "p95": 4.0
-      },
-      "queries_per_task_mean": 2.0607798165137616,
-      "totals": {
-        "prompt_chars": 30510804.0,
-        "tokens": 8146373.0,
-        "turns": 2603.0,
-        "llm_s": 5344.253199999996
+        "prompt_chars": 7527986.0,
+        "tokens": 1976863.0,
+        "turns": 2760.0,
+        "llm_s": 5243.120600000006
       }
     },
     "plain": {
-      "label": "query surface, the engine's description without its explanation lines",
+      "label": "B, the engine's description without its explanation lines",
       "n": 872,
       "surface": "query",
       "skill": {
@@ -155,98 +82,178 @@
         "sha256": "f043ee613939e415ceb5624b80d09864c8e4d19f41554644415c4f748d6c58b6"
       },
       "mean": {
-        "prompt_chars": 23729.370412844037,
-        "tokens": 6939.0504587155965,
-        "usd": 0.013878100917431198,
-        "turns": 3.003440366972477,
-        "llm_s": 5.08942167431193,
-        "engine_ms": 25.684518348623875,
-        "queries": 2.1857798165137616,
-        "api_tokens": 6939.0504587155965,
-        "api_usd": 0.013878100917431198
+        "success": 0.8830275229357798,
+        "invalid": 0.15481651376146788,
+        "prompt_chars": 24999.001146788993,
+        "tokens": 7294.082568807339,
+        "usd": 0.01458816513761467,
+        "turns": 3.227064220183486,
+        "llm_s": 6.643117431192656,
+        "engine_ms": 13.248279816513774,
+        "queries": 2.3268348623853212,
+        "api_tokens": 7294.082568807339,
+        "api_usd": 0.01458816513761467
       },
       "api": {
-        "prompt_tokens": 6050852.0,
+        "prompt_tokens": 6360440.0,
         "counted_equals_api": true
       },
       "engine_ms": {
-        "mean": 25.684518348623854,
-        "p50": 22.0,
-        "p95": 62.00000000000001,
-        "p99": 103.0,
-        "max": 245.5
+        "mean": 13.248279816513762,
+        "p50": 14.2,
+        "p95": 20.9,
+        "p99": 32.099999999999994,
+        "max": 50.9
       },
       "queries_per_task": {
-        "p50": 2.0,
+        "p50": 3.0,
         "p95": 4.0
       },
-      "queries_per_task_mean": 2.1857798165137616,
+      "queries_per_task_mean": 2.3268348623853212,
+      "success_rate": 0.8830275229357798,
+      "half_width": 0.021331765086669632,
+      "invalid_queries_per_task": 0.15481651376146788,
       "totals": {
-        "prompt_chars": 20692011.0,
-        "tokens": 6050852.0,
-        "turns": 2619.0,
-        "llm_s": 4437.975700000003
+        "prompt_chars": 21799129.0,
+        "tokens": 6360440.0,
+        "turns": 2814.0,
+        "llm_s": 5792.798399999996
+      }
+    },
+    "vespa": {
+      "label": "C, the engine's description",
+      "n": 872,
+      "surface": "query",
+      "skill": {
+        "source": "chapters/ch10/expected/skill-vespa.md",
+        "chars": 8987,
+        "sha256": "fbb2c7ffae4d58dc1e5a196d796478e6ad8c113dcde71a02e48077b49a5db92a"
+      },
+      "mean": {
+        "success": 0.8830275229357798,
+        "invalid": 0.17889908256880735,
+        "prompt_chars": 39085.58256880734,
+        "tokens": 10348.753440366972,
+        "usd": 0.020697506880733945,
+        "turns": 3.270642201834862,
+        "llm_s": 6.32749575688074,
+        "engine_ms": 15.110894495412843,
+        "queries": 2.3176605504587156,
+        "api_tokens": 10348.753440366972,
+        "api_usd": 0.020697506880733945
+      },
+      "api": {
+        "prompt_tokens": 9024113.0,
+        "counted_equals_api": true
+      },
+      "engine_ms": {
+        "mean": 15.110894495412845,
+        "p50": 14.700000000000001,
+        "p95": 32.400000000000006,
+        "p99": 43.5,
+        "max": 59.0
+      },
+      "queries_per_task": {
+        "p50": 3.0,
+        "p95": 3.0
+      },
+      "queries_per_task_mean": 2.3176605504587156,
+      "success_rate": 0.8830275229357798,
+      "half_width": 0.021331765086669632,
+      "invalid_queries_per_task": 0.17889908256880735,
+      "totals": {
+        "prompt_chars": 34082628.0,
+        "tokens": 9024113.0,
+        "turns": 2852.0,
+        "llm_s": 5517.576300000005
       }
     }
   },
   "arms": [
-    "tools",
-    "query",
-    "vespa",
-    "plain"
+    "none",
+    "plain",
+    "vespa"
   ],
   "differences": [
     {
-      "b": "query",
-      "a": "tools",
-      "label": "the chapter's description minus the tool surface",
+      "b": "plain",
+      "a": "none",
+      "label": "B minus A",
       "delta": {
+        "success": {
+          "delta": 0.034403669724770644,
+          "lo": 0.01261467889908257,
+          "hi": 0.05619266055045872,
+          "significant": true,
+          "n": 872
+        },
+        "invalid": {
+          "delta": -0.0871559633027523,
+          "lo": -0.13073394495412843,
+          "hi": -0.04357798165137615,
+          "significant": true,
+          "n": 872
+        },
         "prompt_chars": {
-          "delta": 11433.618119266055,
-          "lo": 11086.575688073395,
-          "hi": 11790.060779816513,
+          "delta": 16365.989678899083,
+          "lo": 15966.286697247706,
+          "hi": 16746.936926605504,
           "significant": true,
           "n": 872
         },
         "tokens": {
-          "delta": 2799.8887614678897,
-          "lo": 2710.8979357798166,
-          "hi": 2888.9438073394494,
+          "delta": 5027.037844036698,
+          "lo": 4911.3245412844035,
+          "hi": 5139.025229357798,
           "significant": true,
           "n": 872
         },
         "usd": {
-          "delta": 0.00559977752293578,
-          "lo": 0.005421795871559634,
-          "hi": 0.0057778876146789,
+          "delta": 0.010054075688073394,
+          "lo": 0.009822649082568809,
+          "hi": 0.010278050458715597,
           "significant": true,
           "n": 872
         },
         "turns": {
-          "delta": -0.12958715596330275,
-          "lo": -0.1731651376146789,
-          "hi": -0.08371559633027523,
+          "delta": 0.06192660550458716,
+          "lo": 0.009174311926605505,
+          "hi": 0.11353211009174312,
           "significant": true,
           "n": 872
         },
         "llm_s": {
-          "delta": -0.8442997706422019,
-          "lo": -1.045845986238532,
-          "hi": -0.6567682339449542,
+          "delta": 0.6303644495412843,
+          "lo": 0.4857577981651376,
+          "hi": 0.780601490825688,
           "significant": true,
           "n": 872
         },
         "engine_ms": {
-          "delta": -8.129701834862384,
-          "lo": -9.231307339449542,
-          "hi": -6.956995412844036,
+          "delta": 0.4446100917431193,
+          "lo": 0.09116972477064224,
+          "hi": 0.8014908256880735,
           "significant": true,
           "n": 872
         },
         "queries": {
-          "delta": -0.09518348623853211,
-          "lo": -0.143348623853211,
-          "hi": -0.045871559633027525,
+          "delta": 0.143348623853211,
+          "lo": 0.08944954128440367,
+          "hi": 0.19954128440366972,
+          "significant": true,
+          "n": 872
+        },
+        "api_tokens": {
+          "delta": 5027.037844036698,
+          "lo": 4911.3245412844035,
+          "hi": 5139.025229357798,
+          "significant": true,
+          "n": 872
+        },
+        "api_usd": {
+          "delta": 0.010054075688073394,
+          "lo": 0.009822649082568809,
+          "hi": 0.010278050458715597,
           "significant": true,
           "n": 872
         }
@@ -254,111 +261,167 @@
     },
     {
       "b": "vespa",
-      "a": "query",
-      "label": "the engine's description minus the chapter's",
+      "a": "plain",
+      "label": "C minus B, the explanation lines",
       "delta": {
+        "success": {
+          "delta": 0.0,
+          "lo": -0.020642201834862386,
+          "hi": 0.020642201834862386,
+          "significant": false,
+          "n": 872
+        },
+        "invalid": {
+          "delta": 0.02408256880733945,
+          "lo": -0.013761467889908258,
+          "hi": 0.06192660550458716,
+          "significant": false,
+          "n": 872
+        },
         "prompt_chars": {
-          "delta": 14793.108944954129,
-          "lo": 14263.588302752294,
-          "hi": 15365.16743119266,
+          "delta": 14086.58142201835,
+          "lo": 13427.524082568807,
+          "hi": 14715.104357798165,
           "significant": true,
           "n": 872
         },
         "tokens": {
-          "delta": 4199.646788990825,
-          "lo": 4058.1548165137615,
-          "hi": 4352.192660550459,
+          "delta": 3054.670871559633,
+          "lo": 2880.2190366972477,
+          "hi": 3224.412844036697,
           "significant": true,
           "n": 872
         },
         "usd": {
-          "delta": 0.00839929357798165,
-          "lo": 0.008116309633027523,
-          "hi": 0.008704385321100917,
+          "delta": 0.0061093417431192665,
+          "lo": 0.005760438073394495,
+          "hi": 0.006448825688073395,
           "significant": true,
           "n": 872
         },
         "turns": {
-          "delta": 0.125,
-          "lo": 0.08027522935779817,
-          "hi": 0.1731651376146789,
-          "significant": true,
+          "delta": 0.04357798165137615,
+          "lo": -0.013761467889908258,
+          "hi": 0.10206422018348624,
+          "significant": false,
           "n": 872
         },
         "llm_s": {
-          "delta": 0.46022190366972476,
-          "lo": 0.3362381880733945,
-          "hi": 0.5869019495412844,
+          "delta": -0.31562167431192656,
+          "lo": -0.5114290137614678,
+          "hi": -0.08615779816513759,
           "significant": true,
           "n": 872
         },
         "engine_ms": {
-          "delta": -4.7919724770642205,
-          "lo": -5.894266055045872,
-          "hi": -3.7440366972477066,
+          "delta": 1.8626146788990827,
+          "lo": 1.276261467889908,
+          "hi": 2.43348623853211,
           "significant": true,
           "n": 872
         },
         "queries": {
-          "delta": 0.15711009174311927,
-          "lo": 0.10665137614678899,
-          "hi": 0.2098623853211009,
+          "delta": -0.009174311926605505,
+          "lo": -0.06995412844036697,
+          "hi": 0.052752293577981654,
+          "significant": false,
+          "n": 872
+        },
+        "api_tokens": {
+          "delta": 3054.670871559633,
+          "lo": 2880.2190366972477,
+          "hi": 3224.412844036697,
+          "significant": true,
+          "n": 872
+        },
+        "api_usd": {
+          "delta": 0.0061093417431192665,
+          "lo": 0.005760438073394495,
+          "hi": 0.006448825688073395,
           "significant": true,
           "n": 872
         }
       }
     },
     {
-      "b": "plain",
-      "a": "vespa",
-      "label": "the engine's description without its explanation lines minus with them",
+      "b": "vespa",
+      "a": "none",
+      "label": "C minus A",
       "delta": {
+        "success": {
+          "delta": 0.034403669724770644,
+          "lo": 0.010321100917431193,
+          "hi": 0.05733944954128441,
+          "significant": true,
+          "n": 872
+        },
+        "invalid": {
+          "delta": -0.06307339449541284,
+          "lo": -0.10435779816513761,
+          "hi": -0.0194954128440367,
+          "significant": true,
+          "n": 872
+        },
         "prompt_chars": {
-          "delta": -11260.08371559633,
-          "lo": -11862.663990825688,
-          "hi": -10688.22247706422,
+          "delta": 30452.57110091743,
+          "lo": 29806.02408256881,
+          "hi": 31077.48967889908,
           "significant": true,
           "n": 872
         },
         "tokens": {
-          "delta": -2403.1204128440368,
-          "lo": -2564.712155963303,
-          "hi": -2247.47247706422,
+          "delta": 8081.70871559633,
+          "lo": 7909.447247706422,
+          "hi": 8247.673165137614,
           "significant": true,
           "n": 872
         },
         "usd": {
-          "delta": -0.004806240825688074,
-          "lo": -0.005129424311926606,
-          "hi": -0.00449494495412844,
+          "delta": 0.01616341743119266,
+          "lo": 0.015818894495412846,
+          "hi": 0.01649534633027523,
           "significant": true,
           "n": 872
         },
         "turns": {
-          "delta": 0.01834862385321101,
-          "lo": -0.03211009174311927,
-          "hi": 0.06880733944954129,
-          "significant": false,
+          "delta": 0.10550458715596331,
+          "lo": 0.0481651376146789,
+          "hi": 0.15940366972477063,
+          "significant": true,
           "n": 872
         },
         "llm_s": {
-          "delta": -1.0393090596330277,
-          "lo": -1.1661560779816513,
-          "hi": -0.9078855504587156,
+          "delta": 0.3147427752293578,
+          "lo": 0.12024988532110095,
+          "hi": 0.5480021788990825,
           "significant": true,
           "n": 872
         },
         "engine_ms": {
-          "delta": 2.970756880733945,
-          "lo": 1.736926605504587,
-          "hi": 4.267087155963303,
+          "delta": 2.3072247706422018,
+          "lo": 1.7430045871559632,
+          "hi": 2.8490825688073396,
           "significant": true,
           "n": 872
         },
         "queries": {
-          "delta": 0.125,
-          "lo": 0.06651376146788991,
-          "hi": 0.1811926605504587,
+          "delta": 0.1341743119266055,
+          "lo": 0.07454128440366972,
+          "hi": 0.19036697247706422,
+          "significant": true,
+          "n": 872
+        },
+        "api_tokens": {
+          "delta": 8081.70871559633,
+          "lo": 7909.447247706422,
+          "hi": 8247.673165137614,
+          "significant": true,
+          "n": 872
+        },
+        "api_usd": {
+          "delta": 0.01616341743119266,
+          "lo": 0.015818894495412846,
+          "hi": 0.01649534633027523,
           "significant": true,
           "n": 872
         }
@@ -375,8 +438,8 @@
   "wrapping_tokens_per_request": 46,
   "usd_per_million_input_tokens": 2.0,
   "host": {
-    "captured_at": "2026-11-23T22:15:22Z",
-    "os": "Darwin 24.6.0",
+    "captured_at": "2026-12-11T02:52:31Z",
+    "os": "Darwin 27.2.0",
     "arch": "arm64",
     "cpu": "Apple M4 Pro",
     "cpu_count": 14,

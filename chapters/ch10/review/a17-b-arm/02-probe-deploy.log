@@ -1,0 +1,10 @@
+== 2026-11-22 22:31:41 vespa deploy --wait 300 <probe package: semantic.profile explanation { … @input query(q) … }>
+Success: Deployed '<SCRATCH>/probe-app' with session ID 12
+WARNING In document-summary 'context' in schema 'product': Fields [snippet] references non-attribute fields: Using this summary will cause disk accesses. Set 'from-disk' on this document-summary to silence this warning.
+Waiting up to 5m0s for deployment to converge...
+exit 0
+== 2026-11-22 22:31:50 /skills/v1/schemas/product, the semantic entry
+    8127 chapters/ch10/review/a17-b-arm/02-probe-engine-product.md
+124:- `semantic`: Vector ranking alone: the listings whose title vectors sit closest to the query's, for when the query's words and the titles' differ
+125-  - Input `query(q)` (`tensor<float>(x[384])`): the query's title-space vector, made with the embedder's instruction in front of the words, exactly embed(embedder, "Represent this sentence for searching relevant passages: <the words>"); without that sentence the vector lands where the model does not expect it, and no error says so
+126-- `bm25_k15_b075`

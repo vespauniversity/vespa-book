@@ -1,0 +1,104 @@
+
+== 1/5 venv
+   do    creating .venv with python3.11
+   do    pip install -r shared/requirements/lock/base.txt
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: <worktree>/.venv/bin/python -m pip install --upgrade pip
+
+== 2/5 corpus (preset book)
+   do    corpus.py build --preset book (first time: streams the dataset, about a quarter of an hour)
+[corpus] shard 1/15 test-00000-of-00004-d48474212b95f33b.parquet (161 MB)
+[corpus]   judged rows so far: 124,212 | products: 83,049 | 39s
+[corpus] shard 2/15 test-00001-of-00004-b7602f1b5c136953.parquet (187 MB)
+[corpus]   judged rows so far: 249,486 | products: 187,039 | 83s
+[corpus] shard 3/15 test-00002-of-00004-a81cff173329b486.parquet (193 MB)
+[corpus]   judged rows so far: 372,954 | products: 301,192 | 129s
+[corpus] shard 4/15 test-00003-of-00004-22af4ca7fa1313b2.parquet (175 MB)
+[corpus]   judged rows so far: 434,234 | products: 360,873 | 171s
+[corpus] shard 5/15 train-00000-of-00011-2d36455632bef8a2.parquet (115 MB)
+[corpus]   judged rows so far: 576,511 | products: 401,440 | 202s
+[corpus] shard 6/15 train-00001-of-00011-18b81793a483996f.parquet (120 MB)
+[corpus]   judged rows so far: 717,552 | products: 454,135 | 234s
+[corpus] shard 7/15 train-00002-of-00011-71f741fdff9a6f54.parquet (144 MB)
+[corpus]   judged rows so far: 872,015 | products: 520,628 | 270s
+[corpus] shard 8/15 train-00003-of-00011-986bc53b83688d99.parquet (155 MB)
+[corpus]   judged rows so far: 1,016,559 | products: 593,348 | 307s
+[corpus] shard 9/15 train-00004-of-00011-207d8e840a42bc39.parquet (166 MB)
+[corpus]   judged rows so far: 1,163,261 | products: 678,182 | 347s
+[corpus] shard 10/15 train-00005-of-00011-14047762cd2d57cc.parquet (177 MB)
+[corpus]   judged rows so far: 1,315,707 | products: 777,540 | 391s
+[corpus] shard 11/15 train-00006-of-00011-8832797e39def5a4.parquet (184 MB)
+[corpus]   judged rows so far: 1,457,713 | products: 879,131 | 436s
+[corpus] shard 12/15 train-00007-of-00011-75a55aecb7275fc4.parquet (189 MB)
+[corpus]   judged rows so far: 1,601,796 | products: 992,749 | 479s
+[corpus] shard 13/15 train-00008-of-00011-75a25564d1f0fdc8.parquet (206 MB)
+[corpus]   judged rows so far: 1,746,711 | products: 1,117,112 | 530s
+[corpus] shard 14/15 train-00009-of-00011-5cd393dda922eec5.parquet (182 MB)
+[corpus]   judged rows so far: 1,854,548 | products: 1,215,793 | 573s
+[corpus] shard 15/15 train-00010-of-00011-232f0dd1a755c773.parquet (164 MB)
+[corpus]   judged rows so far: 1,854,606 | products: 1,215,851 | 611s
+[corpus] scanned 2,680,364 rows -> 1,854,606 US judgements, 1,215,851 products in 621s
+[corpus] wrote <worktree>/builds/esci-us-hard-book-s42-kdd-v4
+
+== 3/5 container (vespa-book-ch10-cleanroom, vespaengine/vespa:8.788.13)
+   do    docker run vespaengine/vespa:8.788.13
+   wait  config server...... up
+
+== 4/5 application (chapters/ch10/app)
+   do    models.py fetch --model cross --into chapters/ch10/app/models  (pinned url, verified by sha256; skipped when already there)
+     downloading https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2/resolve/233902d25c440f23af6f7d6e94d2946bac0bee0a/onnx/model.onnx
+     wrote chapters/ch10/app/models/cross_encoder.onnx, sha256 5d3e70fd0c9ff14b9b5169a51e957b7a9c74897afd0a35ce4bd318150c1d4d4a (matches the pin)
+   do    vespa deploy --wait 300 chapters/ch10/app
+   Success: Deployed 'chapters/ch10/app' with session ID 2
+   WARNING In document-summary 'context' in schema 'product': Fields [snippet] references non-attribute fields: Using this summary will cause disk accesses. Set 'from-disk' on this document-summary to silence this warning.
+   Waiting up to 5m0s for deployment to converge...
+
+== 5/5 documents (want 101341, carrying colbert)
+   do    .venv/bin/python shared/tools/feed.py --out chapters/ch10/expected/feed.json  (0 of 101341 documents)
+feeding <worktree>/builds/esci-us-hard-book-s42-kdd-v4/products.jsonl
+  20,096 acknowledged | 67 docs/s
+  40,064 acknowledged | 62 docs/s
+  60,032 acknowledged | 59 docs/s
+  80,000 acknowledged | 56 docs/s
+  100,096 acknowledged | 53 docs/s
+101,341 ok, 0 failed, 0 retried in 1911.7s (53 docs/s)
+wrote chapters/ch10/expected/feed.json
+| label | feed | rate |
+|---|---|---|
+| products.jsonl | 31m 51s | 53 docs/s |
+
+   do    .venv/bin/python chapters/ch08/derive_tenants.py --out chapters/ch10/expected/tenants.json --users-out chapters/ch10/expected/staff-users.json && .venv/bin/python shared/tools/feed.py builds/esci-us-hard-book-s42-kdd-v4/tenants.jsonl --out chapters/ch10/expected/feed-tenants.json  (no document carries tenant_id yet)
+101,341 update lines -> <worktree>/builds/esci-us-hard-book-s42-kdd-v4/tenants.jsonl
+40,337 tenants, 27,342 singletons, marketplace 5,397, largest brand 'nike' (604)
+wrote chapters/ch10/expected/tenants.json
+wrote chapters/ch10/expected/staff-users.json
+| rung | filter clause | documents | share |
+|---|---|---|---|
+| has_description | `has_description = true` | 51,995 | 51.31% |
+| has_brand | `!(tenant_id contains "__marketplace__")` | 95,944 | 94.67% |
+| marketplace | `tenant_id contains "__marketplace__"` | 5,397 | 5.33% |
+| nike | `tenant_id contains "nike"` | 604 | 0.60% |
+| small_brand | `tenant_id contains "20th century fox"` | 10 | 0.01% |
+
+feeding builds/esci-us-hard-book-s42-kdd-v4/tenants.jsonl
+  20,096 acknowledged | 440 docs/s
+  40,064 acknowledged | 439 docs/s
+  60,032 acknowledged | 439 docs/s
+  80,000 acknowledged | 438 docs/s
+  100,096 acknowledged | 438 docs/s
+101,341 ok, 0 failed, 0 retried in 231.2s (438 docs/s)
+wrote chapters/ch10/expected/feed-tenants.json
+| label | feed | rate |
+|---|---|---|
+| tenants.jsonl | 3m 51s | 438 docs/s |
+
+   tenant_id set on 101341 documents
+
+== at the start of ch10
+   build      builds/esci-us-hard-book-s42-kdd-v4
+   image      vespaengine/vespa:8.788.13
+   documents  101341
+   embedders  embedder=BAAI/bge-small-en-v1.5@5c38ec7c colbert=colbert-ir/colbertv2.0@c1e84128 
+2026-11-18 15:52:52 start
+2026-11-18 16:41:32 end rc=0 wall=2920s

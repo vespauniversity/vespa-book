@@ -1,6 +1,6 @@
 | | |
 |---|---|
-| run | rules, k = 3, tools surface, shape `alternative` |
+| run | rules, k = 3, shape `alternative` |
 | boundary | one seller per question, the anchor product's |
 | questions | 872 |
 | answerable: an oracle product inside the boundary | 0 of 872 (0.000) |

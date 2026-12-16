@@ -15,8 +15,8 @@ tool answers both:
        order, on what the agent wrote as on what people wrote? `--mode b`.
 
 Mode A. The agent queries come from any trajectory file `agent_loop.py`
-wrote - the rules planner's or a model's - every `search` and `group` query it
-sent, and on the query surface the words a `query` statement searched for (its
+wrote - the rules planner's or a model's - every `search` and `group` query
+the rules planner sent, and the words a model's `query` statement searched for (its
 `query` request parameter, what `userQuery()` reads, or, for a statement that
 searched the vector index only, the words inside the `embed(...)` it wrote -
 the same words mode B scores it by, without the embedder's instruction
@@ -35,11 +35,11 @@ book builds for that profile (`evaluate.build_request` with the profile's
 retriever, the two reranker inputs added for `phased`), inside the question's
 pool, exactly as the human query is - and the conditions the agent wrote
 itself (a brand exclusion, a field condition, a `nearestNeighbor` of its own)
-are dropped. A statement's words are the `query` argument on the tool surface;
-on the query surface, the `query` request parameter, or, for a statement that
+are dropped. A statement's words are the `query` argument of a `search` call;
+for a `query` statement, the `query` request parameter, or, for a statement that
 searched the vector index only, the words inside its `embed(...)` without the
-embedder's instruction in front - the same words mode A describes. So the two
-surfaces are scored the same way, every request has a shape the profile
+embedder's instruction in front - the same words mode A describes. So both
+planners' logs are scored the same way, every request has a shape the profile
 accepts, and the paired difference per profile is "the agent's wording
 against the shopper's, same candidates, same labels, same retriever".
 `hits` is 100 so recall@100 can be read. The human query is scored twice:
@@ -53,11 +53,11 @@ profile, and the paired difference agent minus human with a bootstrap
 interval.
 
 The profiles block (`--block profiles`, no container) counts, per log, the
-rank profile each statement named: the `ranking` argument of every `search`
-call on the tool surface and of every `query` statement on the query surface,
-refused ones included. A statement that named none ran under `hybrid_rrf`,
-the default on both surfaces, and is counted on its own row. Grouping calls
-on the tool surface take no profile and are counted apart. One column per log
+rank profile each statement named: the `ranking` argument of every `query`
+statement (or `search` call), refused ones included. A statement that named
+none ran under `bm25_tuned`, the profile the application's default query
+profile names (the loop sends none), and is counted on its own row.
+`group` calls take no profile and are counted apart. One column per log
 given; `--common-questions` counts only the questions every log holds, so a
 short run can be set beside the same questions of a full one.
 
@@ -65,9 +65,9 @@ Usage:
     python chapters/ch10/analyze_query_distribution.py --split test \\
         --trajectories llm.jsonl --block shift
     python chapters/ch10/analyze_query_distribution.py --split test --block profiles \\
-        --trajectories llm-tools-alternative-k3.jsonl llm-query-alternative-k3.jsonl
+        --trajectories llm-query-none-alternative-k3.jsonl llm-query-vespa-alternative-k3.jsonl
     python chapters/ch10/analyze_query_distribution.py --split test --mode b \\
-        --trajectories llm-query-alternative-k3.jsonl --block shift-b --out shift-b-query.json
+        --trajectories llm-query-vespa-alternative-k3.jsonl --block shift-b --out shift-b-query.json
 """
 from __future__ import annotations
 
@@ -403,14 +403,15 @@ def block_shift_b(report: dict) -> str:
 # ------------------------------------------------------------------ profiles
 
 NO_PROFILE = "no profile named"
-# What a statement that names no profile runs under, on both surfaces: the
-# loop sends `hybrid_rrf` when the `ranking` argument is missing or empty.
-DEFAULT_PROFILE = "hybrid_rrf"
+# What a statement that names no profile runs under: the loop sends no
+# profile, so the application's default query profile picks one
+# (`app/search/query-profiles/default.xml` sets `ranking.profile`).
+DEFAULT_PROFILE = "bm25_tuned"
 CAPTION_P = (
     "Each column is one log: how many statements named each rank profile in their "
-    "`ranking` argument - every `search` call on the tool surface, every `query` "
-    "statement on the query surface, refused ones included. A statement that named none "
-    "ran under `{default}`, the default on both surfaces.{grouping}{common} "
+    "`ranking` argument - every `query` statement, refused ones included. "
+    "A statement that named none "
+    "ran under `{default}`, the one the application's default query profile names.{grouping}{common} "
     "Counts from one model run per log; no interval.")
 
 
@@ -429,8 +430,8 @@ def read_log(path: Path) -> list[dict]:
 
 def profile_counts(lines: list[dict]) -> dict:
     """How often each rank profile was named in one log. A statement is a
-    `search` call (tool surface) or a `query` statement (query surface),
-    whatever its status; its profile is its `ranking` argument, or none.
+    `query` statement (or a `search` call of the rules planner), whatever its
+    status; its profile is its `ranking` argument, or none.
     Grouping calls take no profile and are counted apart."""
     counts: dict[str, int] = {}
     statements = grouping = 0
@@ -470,7 +471,7 @@ def block_profiles(report: dict) -> str:
     grouping = sum(l["grouping_calls"] for l in logs)
     caption = CAPTION_P.format(
         default=report["default_profile"],
-        grouping=(f" Grouping calls on the tool surface take no profile and are not "
+        grouping=(f" `group` calls take no profile and are not "
                   f"counted ({grouping:,} in all)." if grouping else ""),
         common=(" Only the questions every log holds are counted." if
                 report["common_questions"] else ""))

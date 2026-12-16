@@ -21,9 +21,10 @@ question file and reports, for the whole run:
     invalid_queries_per_task
                        `malformed` steps divided by questions: statements or
                        calls the engine or the tool refused, per task
-    surface            what the planner worked: the tools, or the query
-                       language itself (`agent_loop.py --surface`); a log
-                       written before the surface was recorded has none
+    surface            who wrote the statements: `tools` for the rules
+                       planner (the search functions write them), `query`
+                       for the model (it writes them itself); a log written
+                       before the surface was recorded has none
 
 The summary block prints the last two only for a log that records its
 surface, so a block printed from an older log is unchanged.
@@ -441,8 +442,6 @@ def block_boundary(report: dict) -> str:
                          "(agent_loop.py --tenant-from-anchor or --tenant-pair)")
     fmt = metrics.fmt_metric
     label = f"{report['planner']}, k = {report['k']}" + supplied_words(report)
-    if report.get("surface"):
-        label += f", {report['surface']} surface"
     rule = RULE_WORDS.get(b.get("tenant_rule"),
                           f"{b['sellers_per_question']} seller(s) per question")
     share = b["oracle_share_inside"]
