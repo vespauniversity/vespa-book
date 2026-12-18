@@ -39,6 +39,39 @@ MODELS = ("second", "global")
 GRID_LEAVES = (3, 7, 15, 31)
 GRID_ROUNDS = (100, 200, 300, 800)
 
+# The depth grid (`train_ltr.py --depth-grid`): a second, separate grid that
+# limits tree depth instead of only the leaf count. `num_leaves` alone lets
+# LightGBM grow a tree leaf-wise to any depth; these rows cap the depth and
+# give each tree room to fill it (`num_leaves` = 2**depth - 1).
+# Depths 5 to 8 are where tuned GBDT rankers commonly end up; 4 is one step
+# shallower, so the grid also shows what lies just below that range.
+GRID_DEPTHS = (4, 5, 6, 7, 8)
+# Deeper trees are usually trained with a lower learning rate, a floor on how
+# few training rows a leaf may hold, and early stopping instead of a fixed
+# round count; the grid trains them that way rather than at the shallow
+# grid's LightGBM defaults. Two leaf floors: LightGBM's own default (20) and
+# a stricter one (100), the setting that most often keeps a deep tree from
+# fitting a handful of rows.
+DEPTH_GRID_MIN_DATA_IN_LEAF = (20, 100)
+# Half LightGBM's default of 0.1: smaller steps per tree, more trees, the
+# usual trade when each tree can fit more.
+DEPTH_GRID_LEARNING_RATE = 0.05
+# Stop when the validation ndcg@10 has not improved for this many rounds; the
+# model keeps the best round. Chosen on validation, so a row's validation
+# figure is optimistic - the depth-grid block says so under the table.
+DEPTH_GRID_EARLY_STOPPING = 100
+# A ceiling, not a shape: early stopping ends every row well before it at
+# this learning rate on this log; it exists so a row that kept improving
+# would still end.
+DEPTH_GRID_MAX_ROUNDS = 3000
+
+
+def leaves_for_depth(depth: int) -> int:
+    """`num_leaves` for a depth-limited row: a full binary tree `depth`
+    splits deep has 2**depth leaves, LightGBM's tuning guide asks for
+    `num_leaves` smaller than that, and one fewer is the largest that is."""
+    return 2 ** depth - 1
+
 
 def feature_columns(columns: list[str], model: str) -> list[str]:
     """Every logged column `model` trains on, in the CSV's own order.
