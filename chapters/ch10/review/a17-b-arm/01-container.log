@@ -1,8 +1,0 @@
-== 2026-11-22 22:30:55 docker stop vespa-book
-vespa-book
-== 2026-11-22 22:30:57 docker start vespa-book-ch10-8788
-vespa-book-ch10-8788
-== 2026-11-22 22:31:34 health 19071 200 / 8080 200
-{
-  "version" : "8.788.13"
-}

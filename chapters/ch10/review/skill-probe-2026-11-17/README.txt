@@ -1,1 +1,0 @@
-The three full trajectory logs of the 50-question probes (with every prompt, about 2 to 2.6 MB each: llm-query-engine-k3-probe50.jsonl, llm-query-engine-k3-probe50-prefix.jsonl, llm-query-engine-brands-k3-probe50.jsonl) sit under review/logs/skill-probe-2026-11-17/ — the maintainers' side (not shipped); the engine pages the probes were shown and their stderr stay here.

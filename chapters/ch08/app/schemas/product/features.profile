@@ -1,8 +1,9 @@
 rank-profile features inherits hybrid_rrf {
-    # Not a reranker: a logging profile. Its job is to compute and record
-    # the fifty-two rank features its `match-features` block names, for every
-    # judged (query, product) pair, for chapter 7 to learn a ranking function
-    # from. `bm25(title)`'s k1 and b are not set again here - they come from
+    # Not a reranker: chapter 7's logging profile, carried here without
+    # chapter 7's four pinned BM25 averages, since no chapter after 7 trains
+    # a model from it. In chapter 7 it records the fifty-two rank features
+    # its `match-features` block names, for every judged (query, product)
+    # pair, for that chapter's retrain. `bm25(title)`'s k1 and b are not set again here - they come from
     # `bm25_tuned`, which `hybrid_rrf` already inherits from, and this
     # profile inherits `hybrid_rrf` in turn. Ordering here is not what is
     # logged, so the inherited first phase and global phase are left as they

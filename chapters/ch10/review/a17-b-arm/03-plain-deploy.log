@@ -1,8 +1,0 @@
-== 2026-11-22 22:33:44 vespa deploy --wait 300 <plain package: chapters/ch10/app with every explanation: line removed (product.sd 14 + schema line, bm25_tuned / hybrid_rrf / semantic 3); services.xml <skills> kept>
-Success: Deployed '<SCRATCH>/plain-app' with session ID 13
-WARNING In document-summary 'context' in schema 'product': Fields [snippet] references non-attribute fields: Using this summary will cause disk accesses. Set 'from-disk' on this document-summary to silence this warning.
-Waiting up to 5m0s for deployment to converge...
-exit 0
-== 2026-11-22 22:33:54 fetch
-    4847 chapters/ch10/expected/skill-vespa-plain.md
-f043ee613939e415ceb5624b80d09864c8e4d19f41554644415c4f748d6c58b6  chapters/ch10/expected/skill-vespa-plain.md

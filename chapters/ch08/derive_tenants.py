@@ -226,7 +226,7 @@ def main() -> int:
         raise SystemExit("--out and --users-out are required unless --from "
                          "re-renders an existing report")
 
-    build = args.build or (builds.ROOT / "builds" / PINNED_BUILD)
+    build = args.build.resolve() if args.build else (builds.ROOT / "builds" / PINNED_BUILD)
     if not build.exists():
         raise SystemExit(f"no build at {build}")
     products_path = build / "products.jsonl"
